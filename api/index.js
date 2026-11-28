@@ -172,12 +172,35 @@ app.delete('/api/ldr/room/:code', async (req, res) => {
 
 // 5. Verifikasi Keamanan Owner
 app.post('/api/owner/verify', (req, res) => {
-  const { pin, email, gmailOnly } = req.body || {};
-  const validPin = gmailOnly || !process.env.OWNER_PIN || pin === process.env.OWNER_PIN;
-  const whitelist = (process.env.OWNER_GMAIL_WHITELIST || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-  const validEmail = whitelist.length === 0 || (email && whitelist.includes(email.toLowerCase()));
-  if (validPin && validEmail) return res.json({ authorized: true });
-  res.status(403).json({ authorized: false });
+  const { pin, email, emailVerified } = req.body || {};
+
+  const whitelist = (process.env.OWNER_GMAIL_WHITELIST || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const isEmailAllowed =
+    whitelist.length === 0 ? Boolean(normalizedEmail) : whitelist.includes(normalizedEmail);
+
+  // Langkah 1 wajib terpenuhi: email valid & sudah terverifikasi
+  if (!emailVerified || !isEmailAllowed) {
+    return res.status(403).json({
+      authorized: false,
+      reason: 'EMAIL_NOT_VERIFIED'
+    });
+  }
+
+  // Langkah 2 wajib terpenuhi: PIN 6 digit sesuai
+  const isPinValid = Boolean(process.env.OWNER_PIN) && pin === process.env.OWNER_PIN;
+  if (!isPinValid) {
+    return res.status(403).json({
+      authorized: false,
+      reason: 'INVALID_PIN'
+    });
+  }
+
+  return res.json({ authorized: true });
 });
 
 export default app;
