@@ -1,4 +1,4 @@
-// api/index.js - Backend Lengkap Tripay QRIS + Sync Owner + LDR 2-Device
+// api/index.js - Backend Lengkap Tripay QRIS + Firebase Realtime DB + Sync Owner + LDR
 import express from 'express';
 import crypto from 'crypto';
 
@@ -13,24 +13,55 @@ app.use((req, res, next) => {
   next();
 });
 
-const orders = new Map();
-const ldrRooms = new Map();
-let sharedStudioConfig = null;
+const DB_URL = (process.env.FIREBASE_DB_URL || 'https://hnnnyabooth-online-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/$/, '');
+
+// Helper baca/tulis langsung ke Firebase Realtime Database
+async function fbGet(path) {
+  const res = await fetch(`${DB_URL}/${path}.json`);
+  return res.ok ? res.json() : null;
+}
+
+async function fbSet(path, data) {
+  const res = await fetch(`${DB_URL}/${path}.json`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  return res.ok ? res.json() : null;
+}
+
+async function fbDelete(path) {
+  await fetch(`${DB_URL}/${path}.json`, { method: 'DELETE' });
+}
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, service: 'Hnnya Booth Online API', env: process.env.TRIPAY_ENV || 'sandbox' });
+  res.json({
+    ok: true,
+    service: 'Hnnya Booth Online API',
+    database: 'Firebase Realtime DB Connected',
+    env: process.env.TRIPAY_ENV || 'sandbox'
+  });
 });
 
-// 1. Sinkronisasi Pengaturan Owner Antar Perangkat
-app.get('/api/config', (req, res) => {
-  res.json({ config: sharedStudioConfig });
-});
-
-app.post('/api/config', (req, res) => {
-  if (req.body && req.body.config) {
-    sharedStudioConfig = req.body.config;
+// 1. Sinkronisasi Pengaturan Owner Antar Perangkat (Permanen di Firebase)
+app.get('/api/config', async (req, res) => {
+  try {
+    const config = await fbGet('studio/config');
+    res.json({ config: config || null });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-  res.json({ ok: true });
+});
+
+app.post('/api/config', async (req, res) => {
+  try {
+    if (req.body && req.body.config) {
+      await fbSet('studio/config', req.body.config);
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // 2. Pembayaran QRIS Tripay (Sandbox & Produksi Live)
@@ -38,7 +69,12 @@ app.post('/api/qris/create', async (req, res) => {
   try {
     const { orderId, amount = 4000 } = req.body;
     if (!orderId) return res.status(400).json({ error: 'orderId wajib diisi' });
-    orders.set(orderId, { status: 'PENDING', amount: Number(amount), createdAt: Date.now() });
+
+    await fbSet(`orders/${orderId}`, {
+      status: 'PENDING',
+      amount: Number(amount),
+      createdAt: Date.now()
+    });
 
     if (!process.env.TRIPAY_API_KEY || !process.env.TRIPAY_PRIVATE_KEY || !process.env.TRIPAY_MERCHANT_CODE) {
       return res.json({
@@ -88,7 +124,7 @@ app.post('/api/qris/create', async (req, res) => {
 });
 
 // 3. Webhook Otomatis Lunas dari Tripay
-app.post('/api/qris/webhook', (req, res) => {
+app.post('/api/qris/webhook', async (req, res) => {
   const sig = req.headers['x-callback-signature'];
   if (process.env.TRIPAY_PRIVATE_KEY) {
     const expected = crypto
@@ -99,36 +135,38 @@ app.post('/api/qris/webhook', (req, res) => {
   }
   const { merchant_ref, status } = req.body || {};
   if (merchant_ref && status === 'PAID') {
-    orders.set(merchant_ref, { status: 'PAID', paidAt: Date.now() });
+    const existing = (await fbGet(`orders/${merchant_ref}`)) || {};
+    await fbSet(`orders/${merchant_ref}`, { ...existing, status: 'PAID', paidAt: Date.now() });
   }
   res.json({ success: true });
 });
 
-app.get('/api/qris/status/:orderId', (req, res) => {
-  const record = orders.get(req.params.orderId);
+app.get('/api/qris/status/:orderId', async (req, res) => {
+  const record = await fbGet(`orders/${req.params.orderId}`);
   res.json({ status: record ? record.status : 'PENDING' });
 });
 
-// 4. Mode LDR 2-Perangkat Lintas HP
-app.get('/api/ldr/room/:code', (req, res) => {
-  const room = ldrRooms.get(req.params.code.toUpperCase());
+// 4. Mode LDR 2-Perangkat Lintas HP (Tersimpan di Firebase)
+app.get('/api/ldr/room/:code', async (req, res) => {
+  const code = req.params.code.toUpperCase();
+  const room = await fbGet(`ldrRooms/${code}`);
   res.json(room || { photos: [] });
 });
 
-app.post('/api/ldr/room/:code', (req, res) => {
+app.post('/api/ldr/room/:code', async (req, res) => {
   const code = req.params.code.toUpperCase();
-  const existing = ldrRooms.get(code) || { photos: [] };
+  const existing = (await fbGet(`ldrRooms/${code}`)) || { photos: [] };
   const incoming = Array.isArray(req.body?.photos) ? req.body.photos : [];
   const merged = [];
   for (let i = 0; i < 8; i++) {
-    merged[i] = incoming[i] || existing.photos[i] || null;
+    merged[i] = incoming[i] || (existing.photos && existing.photos[i]) || null;
   }
-  ldrRooms.set(code, { photos: merged, updatedAt: Date.now() });
+  await fbSet(`ldrRooms/${code}`, { photos: merged, updatedAt: Date.now() });
   res.json({ ok: true, photos: merged });
 });
 
-app.delete('/api/ldr/room/:code', (req, res) => {
-  ldrRooms.delete(req.params.code.toUpperCase());
+app.delete('/api/ldr/room/:code', async (req, res) => {
+  await fbDelete(`ldrRooms/${req.params.code.toUpperCase()}`);
   res.json({ ok: true });
 });
 
