@@ -1507,7 +1507,7 @@
               Verifikasi
             </button>
           </div>
-          <div id="owner-quick-gmail-chips" class="flex flex-wrap gap-1 pt-0.5"></div>
+        
         </div>
 
         <div id="google-verified-pill" class="hidden text-[11px] font-bold text-emerald-300"></div>
@@ -2058,8 +2058,8 @@ OWNER_GMAIL_WHITELIST=emailanda@gmail.com</pre>
       ownerPin: loadStoredOwnerPin(),
       passcodeBuffer: '',
       pinVisibleInSettings: false,
-      ownerAuthPolicy: 'pin_only',
-      ownerWhitelistEmails: ['owner@hnnyabooth.id'],
+      ownerAuthPolicy: 'gmail_and_pin',
+      ownerWhitelistEmails: ['hnnya@booth.id'],
       loggedOwnerEmail: '',
 
       activeTheme: 'crimson',
@@ -3838,6 +3838,7 @@ OWNER_GMAIL_WHITELIST=emailanda@gmail.com</pre>
       window.addEventListener('keydown', (e) => {
         const modal = document.getElementById('owner-passcode-modal');
         if (!modal || modal.classList.contains('hidden')) return;
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
         if (e.key >= '0' && e.key <= '9') {
           e.preventDefault();
           pressPasscodeDigit(e.key);
@@ -3908,11 +3909,14 @@ OWNER_GMAIL_WHITELIST=emailanda@gmail.com</pre>
       });
     }
 
-    function verifyOwnerPin() {
-      if (state.ownerAuthPolicy === 'gmail_and_pin' && !state.loggedOwnerEmail) {
-        showPasscodeError('Verifikasi Gmail Owner terlebih dahulu di tombol atas.');
-        return;
-      }
+    async function verifyOwnerPin() {
+  if (state.ownerAuthPolicy === 'gmail_and_pin' && !state.loggedOwnerEmail) {
+    showPasscodeError('Verifikasi Gmail Owner terlebih dahulu!');
+    state.passcodeBuffer = '';
+    updatePasscodeDotsUI();
+    return;
+  }
+  // ... biarkan kode pengecekan PIN di bawahnya tetap seperti semula
       if (state.passcodeBuffer === state.ownerPin) {
         state.ownerAuthorized = true;
         closePasscodeModal();
@@ -3936,25 +3940,17 @@ OWNER_GMAIL_WHITELIST=emailanda@gmail.com</pre>
     }
 
     function toggleGmailLoginBox() {
-      const drawer = document.getElementById('gmail-verify-drawer');
-      const chips = document.getElementById('owner-quick-gmail-chips');
-      const inp = document.getElementById('owner-login-gmail-input');
-      if (!drawer) return;
-      drawer.classList.toggle('hidden');
-      if (!drawer.classList.contains('hidden')) {
-        if (chips) {
-          chips.innerHTML = state.ownerWhitelistEmails.map((em) =>
-            `<button type="button" onclick="selectQuickGmailChip('${em}')" class="px-2 py-0.5 rounded-full bg-white/12 hover:bg-white/25 text-[10px] font-mono text-emerald-200 cursor-pointer">${em}</button>`
-          ).join('');
-        }
-        if (inp) {
-          if (!inp.value && state.ownerWhitelistEmails[0]) {
-            inp.value = state.ownerWhitelistEmails[0];
-          }
-          inp.focus();
-        }
-      }
-    }
+  const drawer = document.getElementById('gmail-verify-drawer');
+  const inp = document.getElementById('owner-login-gmail-input');
+  if (!drawer) return;
+  drawer.classList.toggle('hidden');
+  if (!drawer.classList.contains('hidden') && inp) {
+    inp.value = '';
+    inp.removeAttribute('readonly');
+    inp.removeAttribute('disabled');
+    inp.focus();
+  }
+}
 
     function selectQuickGmailChip(email) {
       const inp = document.getElementById('owner-login-gmail-input');
@@ -3978,7 +3974,7 @@ OWNER_GMAIL_WHITELIST=emailanda@gmail.com</pre>
           const resp = await fetch(`${base}/api/owner/verify`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, gmailOnly: true })
+            body: JSON.stringify({ email, emailVerified: true, pin: state.ownerPin })
           });
           if (resp.ok) {
             const data = await resp.json();
