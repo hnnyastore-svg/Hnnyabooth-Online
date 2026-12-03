@@ -34,7 +34,6 @@
       letter-spacing: -0.025em;
     }
 
-    /* Ambient Background Transition */
     .ambient-layer {
       position: fixed;
       inset: 0;
@@ -54,7 +53,6 @@
       padding: 18px 16px 60px;
     }
 
-    /* Clean Minimalist Header */
     header {
       display: flex;
       justify-content: space-between;
@@ -83,10 +81,7 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: 0.2s;
     }
-
-    .hamburger-btn:hover { background: rgba(255, 255, 255, 0.14); }
 
     .brand-logo-box {
       width: 36px;
@@ -108,15 +103,8 @@
       object-fit: contain;
     }
 
-    .brand-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
+    .brand-title { font-size: 16px; font-weight: 700; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
 
     .status-pill {
       padding: 6px 13px;
@@ -127,7 +115,6 @@
       color: #e2e8f0;
     }
 
-    /* Left Side Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -167,12 +154,6 @@
       font-size: 13px;
       cursor: pointer;
       margin-bottom: 6px;
-      transition: 0.2s;
-    }
-
-    .nav-item:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: #fff;
     }
 
     .nav-item.active {
@@ -182,7 +163,6 @@
       font-weight: 500;
     }
 
-    /* Hero */
     .hero {
       text-align: center;
       max-width: 620px;
@@ -202,7 +182,6 @@
       line-height: 1.6;
     }
 
-    /* Workspace Layout */
     .workspace {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
@@ -226,15 +205,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
       margin-bottom: 14px;
     }
 
-    .panel-header h3 {
-      font-size: 15px;
-      font-weight: 600;
-    }
+    .panel-header h3 { font-size: 15px; font-weight: 600; }
 
-    /* High Contrast White Inputs */
     .clean-input, .clean-select {
       width: 100%;
       padding: 10px 13px;
@@ -249,7 +226,6 @@
 
     .clean-input::placeholder { color: #64748b; }
 
-    /* Minimalist Monochrome Buttons */
     .btn-solid {
       background: #ffffff;
       color: #090d16;
@@ -260,10 +236,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
     }
-
-    .btn-solid:hover { opacity: 0.9; }
 
     .btn-subtle {
       background: rgba(255, 255, 255, 0.07);
@@ -274,12 +247,8 @@
       font-family: 'Poppins', sans-serif;
       font-size: 13px;
       cursor: pointer;
-      transition: 0.2s;
     }
 
-    .btn-subtle:hover { background: rgba(255, 255, 255, 0.13); }
-
-    /* Camera Stage */
     .camera-stage {
       position: relative;
       width: 100%;
@@ -313,13 +282,11 @@
       place-items: center;
     }
 
-    .remote-cam-box video { transform: scaleX(-1); }
-
     .cam-label {
       position: absolute;
       bottom: 8px;
       left: 8px;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.65);
       padding: 3px 9px;
       border-radius: 99px;
       font-size: 11px;
@@ -360,7 +327,6 @@
       font-weight: 500;
     }
 
-    /* Strip Preview */
     .strip-card {
       background: #ffffff;
       color: #0f172a;
@@ -370,6 +336,7 @@
       margin: 0 auto 16px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
       position: relative;
+      overflow: hidden;
     }
 
     .strip-card.theme-ocean { background: #064985; color: #f8fafc; }
@@ -392,10 +359,7 @@
       border-radius: 5px;
     }
 
-    .strip-slots {
-      display: grid;
-      gap: 9px;
-    }
+    .strip-slots { display: grid; gap: 9px; position: relative; z-index: 1; }
 
     .strip-slot {
       aspect-ratio: 4 / 3;
@@ -408,10 +372,17 @@
       cursor: pointer;
     }
 
-    .strip-slot img {
+    .strip-slot img { width: 100%; height: 100%; object-fit: cover; }
+
+    .custom-frame-overlay {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 2;
+      display: none;
     }
 
     .strip-footer {
@@ -422,21 +393,13 @@
       font-size: 10px;
       font-weight: 600;
       letter-spacing: 0.05em;
+      position: relative;
+      z-index: 3;
     }
 
-    .strip-brand-mini {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .strip-brand-mini { display: flex; align-items: center; gap: 5px; }
+    .strip-brand-mini img { width: 14px; height: 14px; object-fit: contain; }
 
-    .strip-brand-mini img {
-      width: 14px;
-      height: 14px;
-      object-fit: contain;
-    }
-
-    /* Toast Notification */
     .toast {
       position: fixed;
       top: 20px;
@@ -452,7 +415,6 @@
       z-index: 90;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -473,10 +435,7 @@
       padding: 24px;
     }
 
-    .owner-panel {
-      max-width: 900px;
-      margin: 0 auto;
-    }
+    .owner-panel { max-width: 920px; margin: 0 auto; }
 
     .owner-tabs {
       display: flex;
@@ -487,15 +446,8 @@
       padding-bottom: 12px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 640px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
 
     footer {
       margin-top: 48px;
@@ -509,10 +461,7 @@
       color: var(--text-muted);
     }
 
-    footer a {
-      color: #ffffff;
-      text-decoration: underline;
-    }
+    footer a { color: #ffffff; text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -538,7 +487,6 @@
   </aside>
 
   <div class="container">
-    <!-- Minimalist Header -->
     <header>
       <div class="header-left">
         <button class="hamburger-btn" aria-label="Buka Menu" onclick="toggleDrawer(true)">
@@ -557,30 +505,27 @@
       <div class="status-pill" id="activeModeBadge">Gratis</div>
     </header>
 
-    <!-- Dynamic Hero -->
     <section class="hero" id="heroSection">
       <h2 id="heroTitle">Abadikan momen kapan saja, langsung dari layar.</h2>
       <p id="heroDesc">Sesi reguler gratis tanpa batas. Ambil 3 pose favoritmu dan unduh hasil strip kualitas HD secara instan.</p>
     </section>
 
-    <!-- ACCESS GATE UNTUK LDR & EVENT -->
+    <!-- ACCESS GATE LDR & EVENT -->
     <div class="panel" id="accessGateBox" style="display:none; max-width:560px; margin:0 auto 24px;">
-      <!-- Gate LDR -->
       <div id="ldrGateContent" style="display:none;">
         <h3 style="font-size:15px; margin-bottom:6px;">Ruang Foto Jarak Jauh (2 Perangkat)</h3>
-        <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
+        <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;" id="ldrGateSubtext">
           Cukup satu orang yang membayar Rp 5.000 untuk membuat kode room. Pasangan atau temanmu langsung masuk gratis menggunakan kode tersebut.
         </p>
         <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <button class="btn-solid" style="flex:1;" onclick="createPaidLdrRoom()">Buat Room Baru (Rp 5.000)</button>
+          <button class="btn-solid" style="flex:1;" id="createLdrRoomBtn" onclick="handleCreateLdrRoom()">Buat Room Baru (Rp 5.000)</button>
         </div>
         <div style="display:flex; gap:8px;">
-          <input type="text" id="joinRoomCodeInput" class="clean-input" placeholder="Punya kode dari pasangan? Ketik di sini..." />
+          <input type="text" id="joinRoomCodeInput" class="clean-input" placeholder="Ketik kode room dari pasangan (contoh: LDR-4821)" />
           <button class="btn-subtle" onclick="joinExistingLdrRoom()">Gabung</button>
         </div>
       </div>
 
-      <!-- Gate Event -->
       <div id="eventGateContent" style="display:none;">
         <h3 style="font-size:15px; margin-bottom:6px;">Masuk ke Booth Acara</h3>
         <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
@@ -605,22 +550,21 @@
           <span id="roomIndicator" style="font-size:12px; color:var(--text-muted);">Siap</span>
         </div>
 
-        <!-- Bar Kontrol Khusus LDR Saat Room Aktif -->
-        <div id="ldrActiveBar" style="display:none; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); border-radius:12px; padding:11px 14px; margin-bottom:12px;">
+        <!-- Bar Kontrol LDR Saat Room Aktif -->
+        <div id="ldrActiveBar" style="display:none; background:rgba(255,255,255,0.06); border:1px solid var(--glass-border); border-radius:12px; padding:12px 14px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div>
+            <div style="display:flex; align-items:center; gap:8px;">
               <span style="font-size:12px; color:var(--text-muted);">Kode Room:</span>
-              <strong id="activeRoomCodeDisplay" style="font-size:13px; margin-left:4px;">-</strong>
+              <strong id="activeRoomCodeDisplay" style="font-size:14px; letter-spacing:1px; color:#fff;">-</strong>
+              <button class="btn-subtle" style="padding:4px 10px; font-size:11px;" onclick="copyActiveRoomCode()">Salin</button>
             </div>
             <span id="partnerConnStatus" style="font-size:12px; color:#fbbf24;">Menunggu pasangan bergabung...</span>
           </div>
         </div>
 
         <div class="camera-stage">
-          <!-- Single Cam -->
           <video id="localVideoSingle" autoplay playsinline muted></video>
 
-          <!-- Split Cam untuk LDR Berdua -->
           <div class="split-cams" id="splitCamContainer" style="display:none;">
             <div style="position:relative;">
               <video id="localVideoSplit" autoplay playsinline muted></video>
@@ -649,7 +593,7 @@
           <span class="chip" onclick="applyFilter('grayscale(1) contrast(1.15)', this)">Monochrome</span>
         </div>
 
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Warna Frame:</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Koleksi Frame (Sinkron Cloud):</div>
         <div class="pill-row" id="themePills">
           <span class="chip active" onclick="applyTheme('white', this)">Pure White</span>
           <span class="chip" onclick="applyTheme('ocean', this)">Ocean Blue</span>
@@ -658,7 +602,7 @@
         </div>
       </div>
 
-      <!-- Strip Preview Panel -->
+      <!-- Strip Preview -->
       <div class="panel">
         <div class="panel-header">
           <h3>Hasil Foto Strip</h3>
@@ -666,12 +610,13 @@
         </div>
 
         <div class="strip-card" id="stripPreviewCard">
-          <!-- Header Khusus Event -->
+          <img id="customFrameOverlayImg" class="custom-frame-overlay" src="" alt="" />
+
           <div class="event-strip-header" id="eventStripHeader">
             <img id="eventStripLogoImg" src="" alt="Logo Event" style="display:none;" />
             <div>
               <div id="eventStripTitleText" style="font-size:11px; font-weight:700; line-height:1.2;">NAMA ACARA</div>
-              <div id="eventStripSubText" style="font-size:9px; opacity:0.75;">Private Event Edition</div>
+              <div style="font-size:9px; opacity:0.75;">Private Event Edition</div>
             </div>
           </div>
 
@@ -692,7 +637,7 @@
 
         <div style="display:grid; gap:8px;">
           <button class="btn-solid" onclick="exportStripPNG()">Unduh Foto Strip (PNG HD)</button>
-          <button class="btn-subtle" id="exportGifButton" onclick="exportAnimatedStrip()">Unduh Animasi Bergerak (GIF)</button>
+          <button class="btn-subtle" onclick="exportAnimatedStrip()">Unduh Animasi Bergerak (GIF)</button>
         </div>
       </div>
     </div>
@@ -701,29 +646,42 @@
     <div class="panel owner-panel" id="ownerWorkspace" style="display:none;">
       <div class="panel-header">
         <h3>Pengelola Studio</h3>
-        <div style="display:flex; gap:8px;">
-          <button class="btn-subtle" onclick="activateOwnerVip()">Aktifkan Akses VIP</button>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn-solid" id="localVipToggleBtn" onclick="toggleLocalOwnerVip()">Mode VIP Lokal: MATI</button>
+          <button class="btn-subtle" id="globalFreeToggleBtn" onclick="toggleGlobalFreePromo()">Promo Gratis Semua HP: MATI</button>
           <button class="btn-subtle" onclick="selectSection('free')">Keluar</button>
         </div>
       </div>
 
       <div class="owner-tabs">
-        <button class="chip active" onclick="switchOwnerTab('brand', this)">1. Brand &amp; Pola Frame</button>
+        <button class="chip active" onclick="switchOwnerTab('brand', this)">1. Brand &amp; Tambah Frame</button>
         <button class="chip" onclick="switchOwnerTab('events', this)">2. Kode Event B2B</button>
         <button class="chip" onclick="switchOwnerTab('security', this)">3. Sandi &amp; Gmail</button>
       </div>
 
-      <!-- Tab 1: Brand Logo & Pola PNG Transparan -->
+      <!-- Tab 1: Brand, Upload Frame Global & Pola Transparan -->
       <div id="ownerTab-brand">
-        <div class="grid-2" style="margin-bottom:18px;">
+        <div class="grid-2" style="margin-bottom:16px;">
           <div>
-            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Nama Brand Studio</label>
-            <input type="text" id="ownerBrandInput" class="clean-input" value="Hnnya Booth" oninput="updateBrandIdentity()" />
+            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Nama Brand Studio (Sinkron Semua Perangkat)</label>
+            <input type="text" id="ownerBrandInput" class="clean-input" value="Hnnya Booth" />
           </div>
           <div>
             <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Unggah Logo Brand (PNG/SVG)</label>
             <input type="file" accept="image/*" class="clean-input" onchange="handleBrandLogoUpload(event)" />
           </div>
+        </div>
+        <button class="btn-solid" style="margin-bottom:18px;" onclick="syncStudioConfigToCloud()">Simpan Identitas Brand ke Semua HP</button>
+
+        <!-- Tambah Frame Custom ke Cloud -->
+        <div style="border-top:1px solid var(--glass-border); padding-top:16px; margin-bottom:18px;">
+          <h4 style="font-size:14px; margin-bottom:8px;">Tambah Frame Baru (Tampil di Semua HP Pengunjung)</h4>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <input type="text" id="newCustomFrameName" class="clean-input" placeholder="Nama Frame (contoh: Ocean Aurora)" />
+            <input type="file" accept="image/png" class="clean-input" onchange="handleCustomFrameFile(event)" />
+          </div>
+          <button class="btn-solid" onclick="publishCustomFrameToCloud()">Tayangkan Frame ke Semua Perangkat</button>
+          <div id="cloudFramesList" style="margin-top:10px; font-size:12px; color:var(--text-muted);"></div>
         </div>
 
         <div style="border-top:1px solid var(--glass-border); padding-top:16px;">
@@ -755,8 +713,7 @@
           <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Unggah Logo Acara / Panitia (PNG/SVG)</label>
           <input type="file" accept="image/*" class="clean-input" onchange="handleEventLogoUpload(event)" />
         </div>
-        <button class="btn-solid" onclick="saveNewEventCode()">Simpan &amp; Aktifkan Kode Event</button>
-
+        <button class="btn-solid" onclick="saveNewEventCode()">Simpan &amp; Aktifkan Kode Event ke Cloud</button>
         <div id="activeEventsList" style="margin-top:16px; font-size:12.5px;"></div>
       </div>
 
@@ -803,10 +760,8 @@
     <div class="modal-box">
       <h3 style="font-size:16px; margin-bottom:6px;">Akses Pengelola</h3>
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Masuk menggunakan PIN 6 digit atau akun Gmail terdaftar.</p>
-
       <input type="text" id="loginGmailInput" class="clean-input" placeholder="Email Gmail pengelola (opsional)" style="margin-bottom:10px;" />
       <input type="password" id="loginPinInput" maxlength="6" class="clean-input" placeholder="Ketik 6 digit PIN" style="margin-bottom:14px; text-align:center; letter-spacing:4px;" />
-
       <div style="display:flex; gap:8px;">
         <button class="btn-solid" style="flex:1;" onclick="submitOwnerLogin()">Masuk</button>
         <button class="btn-subtle" onclick="closeModal('ownerAuthModal')">Tutup</button>
@@ -816,26 +771,119 @@
 
   <script>
     let currentSection = 'free';
-    let isLdrUnlocked = false;
+    let localOwnerVip = false;
+    let globalFreePromo = false;
+    let isLdrRoomJoined = false;
+    let currentRoomCode = '';
     let isEventUnlocked = false;
     let currentFilter = 'none';
     let currentTheme = 'white';
+    let customFrameOverlayUrl = '';
     let photos = [null, null, null];
     let localStream = null;
     let qrisPollTimer = null;
     let brandLogoDataUrl = '';
+    let pendingCustomFrameUrl = '';
     let pendingEventLogoUrl = '';
     let activeEventData = null;
 
-    // Default event pass
-    const eventRegistry = {
-      'WISUDA-UIN26': {
-        title: 'Wisuda UIN Walisongo 2026',
-        logo: ''
+    let studioConfig = {
+      brandName: 'Hnnya Booth',
+      brandLogo: '',
+      globalFreePromo: false,
+      customFrames: [],
+      events: {
+        'WISUDA-UIN26': { title: 'Wisuda UIN Walisongo 2026', logo: '' }
       }
     };
 
-    // Ambient color subtle shift
+    // Load Global Studio Config from Cloud/Firebase on every device
+    async function loadStudioConfigFromCloud() {
+      try {
+        const res = await fetch('/api/studio/config');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.brandName) {
+          studioConfig = { ...studioConfig, ...data };
+          applyStudioConfigToUI();
+        }
+      } catch (e) {}
+    }
+
+    function applyStudioConfigToUI() {
+      document.getElementById('headerBrandName').textContent = studioConfig.brandName;
+      document.getElementById('ownerBrandInput').value = studioConfig.brandName;
+      document.getElementById('stripBrandLabel').textContent = studioConfig.brandName.toUpperCase();
+
+      if (studioConfig.brandLogo) {
+        brandLogoDataUrl = studioConfig.brandLogo;
+        document.getElementById('headerLogoBox').innerHTML = `<img src="${brandLogoDataUrl}" alt="Logo" />`;
+        const mini = document.getElementById('stripBrandLogoImg');
+        mini.src = brandLogoDataUrl;
+        mini.style.display = 'inline-block';
+      }
+
+      globalFreePromo = Boolean(studioConfig.globalFreePromo);
+      updateVipButtonsUI();
+      renderFramePills();
+      renderEventList();
+    }
+
+    function updateVipButtonsUI() {
+      const localBtn = document.getElementById('localVipToggleBtn');
+      const globalBtn = document.getElementById('globalFreeToggleBtn');
+      const createBtn = document.getElementById('createLdrRoomBtn');
+      const gateText = document.getElementById('ldrGateSubtext');
+
+      localBtn.textContent = localOwnerVip ? 'Mode VIP Lokal: AKTIF (Klik untuk Matikan)' : 'Mode VIP Lokal: MATI';
+      globalBtn.textContent = globalFreePromo ? 'Promo Gratis Semua HP: AKTIF' : 'Promo Gratis Semua HP: MATI';
+
+      if (localOwnerVip || globalFreePromo) {
+        createBtn.textContent = 'Buat Room LDR Gratis (Mode VIP/Promo)';
+        gateText.textContent = 'Mode VIP / Promo Gratis aktif. Buat kode room sekarang dan bagikan ke pasanganmu.';
+      } else {
+        createBtn.textContent = 'Buat Room Baru (Rp 5.000)';
+        gateText.textContent = 'Cukup satu orang yang membayar Rp 5.000 untuk membuat kode room. Pasangan atau temanmu langsung masuk gratis menggunakan kode tersebut.';
+      }
+    }
+
+    // Toggle VIP Lokal (Bisa Dinyalakan & Dimatikan Kapan Saja)
+    function toggleLocalOwnerVip() {
+      localOwnerVip = !localOwnerVip;
+      if (!localOwnerVip) {
+        isLdrRoomJoined = false;
+        currentRoomCode = '';
+      }
+      updateVipButtonsUI();
+      showToast(localOwnerVip ? 'VIP Lokal aktif: Buat room LDR gratis untuk tes.' : 'VIP Lokal dimatikan: Kembali ke mode berbayar Rp 5.000.');
+    }
+
+    // Toggle Promo Gratis ke Seluruh Perangkat
+    async function toggleGlobalFreePromo() {
+      globalFreePromo = !globalFreePromo;
+      studioConfig.globalFreePromo = globalFreePromo;
+      updateVipButtonsUI();
+      await syncStudioConfigToCloud();
+      showToast(globalFreePromo ? 'Promo gratis aktif di seluruh HP pengunjung.' : 'Seluruh HP pengunjung kembali ke tarif normal Rp 5.000.');
+    }
+
+    async function syncStudioConfigToCloud() {
+      studioConfig.brandName = document.getElementById('ownerBrandInput').value.trim() || 'Hnnya Booth';
+      studioConfig.brandLogo = brandLogoDataUrl;
+      applyStudioConfigToUI();
+      try {
+        await fetch('/api/studio/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(studioConfig)
+        });
+        showToast('Perubahan tersinkron ke seluruh perangkat.');
+      } catch (e) {
+        showToast('Tersimpan lokal.');
+      }
+    }
+
+    // Ambient background shift
     let ambientToggle = false;
     setInterval(() => {
       ambientToggle = !ambientToggle;
@@ -861,9 +909,7 @@
         localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
         document.getElementById('localVideoSingle').srcObject = localStream;
         document.getElementById('localVideoSplit').srcObject = localStream;
-      } catch (e) {
-        console.warn('Kamera tidak tersedia:', e);
-      }
+      } catch (e) {}
     }
 
     function selectSection(section) {
@@ -904,7 +950,7 @@
         document.getElementById('activeModeBadge').textContent = 'LDR Booth';
         document.getElementById('heroTitle').textContent = 'Foto bareng pasangan meski beda kota.';
         document.getElementById('heroDesc').textContent = 'Kamera tampil bersebelahan secara langsung dengan hitung mundur serentak.';
-        if (!isLdrUnlocked) {
+        if (!isLdrRoomJoined || !currentRoomCode) {
           gate.style.display = 'block';
           ldrGate.style.display = 'block';
           studio.style.display = 'none';
@@ -913,6 +959,7 @@
           ldrBar.style.display = 'block';
           singleCam.style.display = 'none';
           splitCam.style.display = 'grid';
+          document.getElementById('activeRoomCodeDisplay').textContent = currentRoomCode;
         }
       } else if (section === 'event') {
         document.getElementById('activeModeBadge').textContent = 'Event';
@@ -934,16 +981,28 @@
       }
     }
 
-    // LDR QRIS Flow
-    async function createPaidLdrRoom() {
+    // Buat Room LDR (VIP/Promo langsung terdaftar ke Cloud, Reguler lewat QRIS Duitku)
+    async function handleCreateLdrRoom() {
+      const generatedRoom = 'LDR-' + Math.floor(1000 + Math.random() * 9000);
+
+      if (localOwnerVip || globalFreePromo) {
+        try {
+          await fetch('/api/ldr/create-vip', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ roomCode: generatedRoom })
+          });
+        } catch (e) {}
+        enterLdrRoom(generatedRoom, true);
+        return;
+      }
+
       const modal = document.getElementById('qrisModal');
       const area = document.getElementById('qrisArea');
       modal.style.display = 'grid';
       area.textContent = 'Membuat tagihan QRIS Rp 5.000...';
 
       const orderId = 'HNY-' + Date.now();
-      const generatedRoom = 'LDR-' + Math.floor(1000 + Math.random() * 9000);
-
       try {
         const res = await fetch('/api/qris/create', {
           method: 'POST',
@@ -988,22 +1047,27 @@
           showToast('Kode room tidak ditemukan atau belum aktif.');
         }
       } catch (e) {
-        enterLdrRoom(code, false);
+        showToast('Gagal memeriksa kode room ke server.');
       }
     }
 
     function enterLdrRoom(roomCode, isHost) {
-      isLdrUnlocked = true;
+      isLdrRoomJoined = true;
+      currentRoomCode = roomCode;
       selectSection('ldr');
-      document.getElementById('activeRoomCodeDisplay').textContent = roomCode;
       showToast(isHost ? `Room ${roomCode} aktif! Bagikan kode ini ke pasanganmu.` : `Berhasil bergabung ke room ${roomCode}!`);
       connectLdrSignaling(roomCode, isHost);
     }
 
-    // Signaling & Notifikasi Pasangan Masuk via API/Firebase
+    function copyActiveRoomCode() {
+      if (!currentRoomCode) return;
+      navigator.clipboard.writeText(currentRoomCode);
+      showToast(`Kode ${currentRoomCode} disalin.`);
+    }
+
     function connectLdrSignaling(roomCode, isHost) {
       if (!isHost) {
-        fetch(`/api/ldr/join`, {
+        fetch('/api/ldr/join', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ roomCode })
@@ -1047,9 +1111,10 @@
     }
 
     // Event Code Flow
-    function redeemEventCode() {
+    async function redeemEventCode() {
+      await loadStudioConfigFromCloud();
       const code = document.getElementById('eventCodeInput').value.trim().toUpperCase();
-      const found = eventRegistry[code];
+      const found = studioConfig.events[code];
       if (!found) {
         showToast('Kode acara tidak valid.');
         return;
@@ -1068,7 +1133,30 @@
       showToast(`Selamat datang di ${found.title}`);
     }
 
-    // Capture Logic
+    // Custom Frames & Themes
+    function renderFramePills() {
+      const container = document.getElementById('themePills');
+      const basePills = `
+        <span class="chip ${currentTheme === 'white' && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('white', this)">Pure White</span>
+        <span class="chip ${currentTheme === 'ocean' && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('ocean', this)">Ocean Blue</span>
+        <span class="chip ${currentTheme === 'crimson' && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('crimson', this)">Crimson Red</span>
+        <span class="chip ${currentTheme === 'noir' && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('noir', this)">Editorial Noir</span>
+      `;
+      const customPills = (studioConfig.customFrames || []).map((f, i) => `
+        <span class="chip ${customFrameOverlayUrl === f.url ? 'active' : ''}" onclick="applyCustomOverlay(${i}, this)">${f.name}</span>
+      `).join('');
+
+      container.innerHTML = basePills + customPills;
+
+      const listBox = document.getElementById('cloudFramesList');
+      listBox.innerHTML = (studioConfig.customFrames || []).map((f, i) => `
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
+          <span>${f.name}</span>
+          <button class="btn-subtle" style="padding:2px 8px; font-size:11px;" onclick="removeCustomFrame(${i})">Hapus</button>
+        </div>
+      `).join('');
+    }
+
     function applyFilter(css, el) {
       currentFilter = css;
       document.getElementById('localVideoSingle').style.filter = css;
@@ -1079,12 +1167,55 @@
 
     function applyTheme(theme, el) {
       currentTheme = theme;
+      customFrameOverlayUrl = '';
+      const overlay = document.getElementById('customFrameOverlayImg');
+      overlay.style.display = 'none';
       const card = document.getElementById('stripPreviewCard');
       card.className = 'strip-card theme-' + theme;
       document.querySelectorAll('#themePills .chip').forEach(c => c.classList.remove('active'));
       el.classList.add('active');
     }
 
+    function applyCustomOverlay(index, el) {
+      const frame = studioConfig.customFrames[index];
+      if (!frame) return;
+      customFrameOverlayUrl = frame.url;
+      const overlay = document.getElementById('customFrameOverlayImg');
+      overlay.src = frame.url;
+      overlay.style.display = 'block';
+      document.querySelectorAll('#themePills .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function handleCustomFrameFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingCustomFrameUrl = reader.result;
+        showToast('File frame siap ditayangkan.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function publishCustomFrameToCloud() {
+      const name = document.getElementById('newCustomFrameName').value.trim();
+      if (!name || !pendingCustomFrameUrl) {
+        showToast('Isi nama frame dan pilih file PNG terlebih dahulu.');
+        return;
+      }
+      studioConfig.customFrames.push({ name, url: pendingCustomFrameUrl });
+      pendingCustomFrameUrl = '';
+      document.getElementById('newCustomFrameName').value = '';
+      await syncStudioConfigToCloud();
+    }
+
+    async function removeCustomFrame(idx) {
+      studioConfig.customFrames.splice(idx, 1);
+      await syncStudioConfigToCloud();
+    }
+
+    // Capture & Strip Export
     function startCaptureSequence(sec) {
       const slot = photos.findIndex(p => p === null);
       if (slot === -1) {
@@ -1102,9 +1233,8 @@
 
       const timer = setInterval(() => {
         count--;
-        if (count > 0) {
-          overlay.textContent = count;
-        } else {
+        if (count > 0) overlay.textContent = count;
+        else {
           clearInterval(timer);
           overlay.style.display = 'none';
           grabFrame(slot);
@@ -1114,7 +1244,7 @@
 
     function grabFrame(slotIndex) {
       const canvas = document.createElement('canvas');
-      const isSplit = currentSection === 'ldr' && isLdrUnlocked;
+      const isSplit = currentSection === 'ldr' && isLdrRoomJoined;
       canvas.width = isSplit ? 960 : 640;
       canvas.height = 480;
       const ctx = canvas.getContext('2d');
@@ -1123,7 +1253,6 @@
       const vLocal = isSplit ? document.getElementById('localVideoSplit') : document.getElementById('localVideoSingle');
 
       if (isSplit) {
-        // Left: Kamu
         ctx.save();
         ctx.translate(480, 0);
         ctx.scale(-1, 1);
@@ -1131,7 +1260,6 @@
         else { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 480, 480); }
         ctx.restore();
 
-        // Right: Pasangan
         const vRemote = document.getElementById('remoteVideoSplit');
         ctx.save();
         ctx.translate(960, 0);
@@ -1212,15 +1340,28 @@
           ctx.drawImage(img, 36, offsetY + idx * 435, 528, 396);
           done++;
           if (done === 3) {
-            ctx.fillStyle = fgMap[currentTheme];
-            ctx.font = 'bold 18px Inter, sans-serif';
-            const brandTxt = document.getElementById('stripBrandLabel').textContent;
-            ctx.fillText(brandTxt, 36, 1465);
+            const finishDownload = () => {
+              ctx.fillStyle = fgMap[currentTheme];
+              ctx.font = 'bold 18px Inter, sans-serif';
+              const brandTxt = document.getElementById('stripBrandLabel').textContent;
+              ctx.fillText(brandTxt, 36, 1465);
 
-            const a = document.createElement('a');
-            a.download = `hnnyabooth-${Date.now()}.png`;
-            a.href = out.toDataURL('image/png');
-            a.click();
+              const a = document.createElement('a');
+              a.download = `hnnyabooth-${Date.now()}.png`;
+              a.href = out.toDataURL('image/png');
+              a.click();
+            };
+
+            if (customFrameOverlayUrl) {
+              const ov = new Image();
+              ov.onload = () => {
+                ctx.drawImage(ov, 0, 0, out.width, out.height);
+                finishDownload();
+              };
+              ov.src = customFrameOverlayUrl;
+            } else {
+              finishDownload();
+            }
           }
         };
         img.src = src;
@@ -1228,16 +1369,16 @@
     }
 
     function exportAnimatedStrip() {
-      if (!isLdrUnlocked && !isEventUnlocked) {
+      if (!isLdrRoomJoined && !isEventUnlocked && !localOwnerVip && !globalFreePromo) {
         selectSection('ldr');
         showToast('Animasi bergerak tersedia pada mode LDR Booth & Event.');
         return;
       }
-      showToast('Menyiapkan file animasi dari 3 pose Anda...');
+      showToast('Menyiapkan file hasil dari 3 pose Anda...');
       exportStripPNG();
     }
 
-    // Owner Auth & Functions
+    // Owner Auth & Settings
     function openOwnerAuth() {
       toggleDrawer(false);
       document.getElementById('ownerAuthModal').style.display = 'grid';
@@ -1269,13 +1410,6 @@
       }
     }
 
-    function activateOwnerVip() {
-      isLdrUnlocked = true;
-      isEventUnlocked = true;
-      showToast('Akses penuh pengelola aktif untuk pengujian.');
-      selectSection('ldr');
-    }
-
     function switchOwnerTab(tabName, el) {
       ['brand', 'events', 'security'].forEach(t => {
         document.getElementById('ownerTab-' + t).style.display = t === tabName ? 'block' : 'none';
@@ -1284,23 +1418,13 @@
       el.classList.add('active');
     }
 
-    function updateBrandIdentity() {
-      const val = document.getElementById('ownerBrandInput').value.trim() || 'Hnnya Booth';
-      document.getElementById('headerBrandName').textContent = val;
-      document.getElementById('stripBrandLabel').textContent = val.toUpperCase();
-    }
-
     function handleBrandLogoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         brandLogoDataUrl = reader.result;
-        document.getElementById('headerLogoBox').innerHTML = `<img src="${brandLogoDataUrl}" alt="Logo" />`;
-        const mini = document.getElementById('stripBrandLogoImg');
-        mini.src = brandLogoDataUrl;
-        mini.style.display = 'inline-block';
-        showToast('Logo brand diperbarui.');
+        showToast('Logo dipilih. Klik "Simpan Identitas Brand ke Semua HP".');
       };
       reader.readAsDataURL(file);
     }
@@ -1316,22 +1440,21 @@
       reader.readAsDataURL(file);
     }
 
-    function saveNewEventCode() {
+    async function saveNewEventCode() {
       const code = document.getElementById('newEventCode').value.trim().toUpperCase();
       const title = document.getElementById('newEventTitle').value.trim();
       if (!code || !title) {
         showToast('Isi kode dan judul acara terlebih dahulu.');
         return;
       }
-      eventRegistry[code] = { title, logo: pendingEventLogoUrl };
+      studioConfig.events[code] = { title, logo: pendingEventLogoUrl };
       pendingEventLogoUrl = '';
-      renderEventList();
-      showToast(`Kode acara ${code} aktif.`);
+      await syncStudioConfigToCloud();
     }
 
     function renderEventList() {
       const box = document.getElementById('activeEventsList');
-      box.innerHTML = Object.entries(eventRegistry)
+      box.innerHTML = Object.entries(studioConfig.events || {})
         .map(([k, v]) => `<div style="padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08);"><strong>${k}</strong> &mdash; ${v.title}</div>`)
         .join('');
     }
@@ -1371,7 +1494,7 @@
       day: '2-digit', month: 'short', year: 'numeric'
     });
 
-    renderEventList();
+    loadStudioConfigFromCloud();
     initCamera();
   </script>
 </body>
