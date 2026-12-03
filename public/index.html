@@ -468,7 +468,7 @@
   <div class="ambient-layer" id="ambientLayer"></div>
   <div class="toast" id="toastBox"></div>
 
-  <!-- Left Drawer Menu -->
+  <!-- Menu Samping Kiri -->
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
   <aside class="side-drawer" id="sideDrawer">
     <div>
@@ -510,7 +510,7 @@
       <p id="heroDesc">Sesi reguler gratis tanpa batas. Ambil 3 pose favoritmu dan unduh hasil strip kualitas HD secara instan.</p>
     </section>
 
-    <!-- ACCESS GATE LDR & EVENT -->
+    <!-- Gerbang Akses LDR & Event -->
     <div class="panel" id="accessGateBox" style="display:none; max-width:560px; margin:0 auto 24px;">
       <div id="ldrGateContent" style="display:none;">
         <h3 style="font-size:15px; margin-bottom:6px;">Ruang Foto Jarak Jauh (2 Perangkat)</h3>
@@ -542,7 +542,7 @@
       </div>
     </div>
 
-    <!-- MAIN STUDIO WORKSPACE -->
+    <!-- Workspace Kamera & Hasil Strip -->
     <div class="workspace" id="studioWorkspace">
       <div class="panel">
         <div class="panel-header">
@@ -550,7 +550,7 @@
           <span id="roomIndicator" style="font-size:12px; color:var(--text-muted);">Siap</span>
         </div>
 
-        <!-- Bar Kontrol LDR Saat Room Aktif -->
+        <!-- Info Kode Room LDR -->
         <div id="ldrActiveBar" style="display:none; background:rgba(255,255,255,0.06); border:1px solid var(--glass-border); border-radius:12px; padding:12px 14px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div style="display:flex; align-items:center; gap:8px;">
@@ -602,7 +602,7 @@
         </div>
       </div>
 
-      <!-- Strip Preview -->
+      <!-- Pratinjau Strip -->
       <div class="panel">
         <div class="panel-header">
           <h3>Hasil Foto Strip</h3>
@@ -637,12 +637,12 @@
 
         <div style="display:grid; gap:8px;">
           <button class="btn-solid" onclick="exportStripPNG()">Unduh Foto Strip (PNG HD)</button>
-          <button class="btn-subtle" onclick="exportAnimatedStrip()">Unduh Animasi Bergerak (GIF)</button>
+          <button class="btn-subtle" id="exportGifButton" onclick="exportAnimatedStrip()">Unduh Animasi Bergerak (GIF)</button>
         </div>
       </div>
     </div>
 
-    <!-- OWNER STUDIO WORKSPACE -->
+    <!-- Ruang Pengelola Studio -->
     <div class="panel owner-panel" id="ownerWorkspace" style="display:none;">
       <div class="panel-header">
         <h3>Pengelola Studio</h3>
@@ -659,7 +659,6 @@
         <button class="chip" onclick="switchOwnerTab('security', this)">3. Sandi &amp; Gmail</button>
       </div>
 
-      <!-- Tab 1: Brand, Upload Frame Global & Pola Transparan -->
       <div id="ownerTab-brand">
         <div class="grid-2" style="margin-bottom:16px;">
           <div>
@@ -673,7 +672,6 @@
         </div>
         <button class="btn-solid" style="margin-bottom:18px;" onclick="syncStudioConfigToCloud()">Simpan Identitas Brand ke Semua HP</button>
 
-        <!-- Tambah Frame Custom ke Cloud -->
         <div style="border-top:1px solid var(--glass-border); padding-top:16px; margin-bottom:18px;">
           <h4 style="font-size:14px; margin-bottom:8px;">Tambah Frame Baru (Tampil di Semua HP Pengunjung)</h4>
           <div class="grid-2" style="margin-bottom:10px;">
@@ -697,7 +695,6 @@
         </div>
       </div>
 
-      <!-- Tab 2: Manajemen Kode Event & Logo Acara -->
       <div id="ownerTab-events" style="display:none;">
         <div class="grid-2" style="margin-bottom:12px;">
           <div>
@@ -717,7 +714,6 @@
         <div id="activeEventsList" style="margin-top:16px; font-size:12.5px;"></div>
       </div>
 
-      <!-- Tab 3: Sandi PIN & Whitelist Gmail -->
       <div id="ownerTab-security" style="display:none;">
         <div class="grid-2" style="margin-bottom:14px;">
           <div>
@@ -737,12 +733,12 @@
       <div>Hnnya Booth &bull; Online Photobooth &amp; LDR Studio</div>
       <div>
         Butuh Website atau AI Chatbot untuk Bisnis?
-        <a href="https://wa.me/6281200000000?text=Halo%20HNYA%20Studio,%20saya%20tertarik%20membuat%20website%20atau%20AI%20chatbot." target="_blank">HNYA Studio</a>
+        <a href="https://wa.me/6285885051906?text=Halo%20HNYA%20Studio,%20saya%20tertarik%20membuat%20website%20atau%20AI%20chatbot." target="_blank">HNYA Studio</a>
       </div>
     </footer>
   </div>
 
-  <!-- MODAL QRIS DUITKU -->
+  <!-- Modal QRIS -->
   <div class="modal-backdrop" id="qrisModal">
     <div class="modal-box" style="text-align:center;">
       <h3 style="font-size:16px; margin-bottom:4px;">Pembayaran QRIS</h3>
@@ -755,7 +751,7 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN PENGELOLA -->
+  <!-- Modal Login Pengelola -->
   <div class="modal-backdrop" id="ownerAuthModal">
     <div class="modal-box">
       <h3 style="font-size:16px; margin-bottom:6px;">Akses Pengelola</h3>
@@ -787,6 +783,9 @@
     let pendingEventLogoUrl = '';
     let activeEventData = null;
 
+    let peerConn = null;
+    const processedSignals = new Set();
+
     let studioConfig = {
       brandName: 'Hnnya Booth',
       brandLogo: '',
@@ -797,7 +796,6 @@
       }
     };
 
-    // Load Global Studio Config from Cloud/Firebase on every device
     async function loadStudioConfigFromCloud() {
       try {
         const res = await fetch('/api/studio/config');
@@ -847,7 +845,6 @@
       }
     }
 
-    // Toggle VIP Lokal (Bisa Dinyalakan & Dimatikan Kapan Saja)
     function toggleLocalOwnerVip() {
       localOwnerVip = !localOwnerVip;
       if (!localOwnerVip) {
@@ -858,7 +855,6 @@
       showToast(localOwnerVip ? 'VIP Lokal aktif: Buat room LDR gratis untuk tes.' : 'VIP Lokal dimatikan: Kembali ke mode berbayar Rp 5.000.');
     }
 
-    // Toggle Promo Gratis ke Seluruh Perangkat
     async function toggleGlobalFreePromo() {
       globalFreePromo = !globalFreePromo;
       studioConfig.globalFreePromo = globalFreePromo;
@@ -883,7 +879,6 @@
       }
     }
 
-    // Ambient background shift
     let ambientToggle = false;
     setInterval(() => {
       ambientToggle = !ambientToggle;
@@ -906,10 +901,16 @@
 
     async function initCamera() {
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
         document.getElementById('localVideoSingle').srcObject = localStream;
         document.getElementById('localVideoSplit').srcObject = localStream;
-      } catch (e) {}
+      } catch (e) {
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          document.getElementById('localVideoSingle').srcObject = localStream;
+          document.getElementById('localVideoSplit').srcObject = localStream;
+        } catch (err) {}
+      }
     }
 
     function selectSection(section) {
@@ -981,7 +982,6 @@
       }
     }
 
-    // Buat Room LDR (VIP/Promo langsung terdaftar ke Cloud, Reguler lewat QRIS Duitku)
     async function handleCreateLdrRoom() {
       const generatedRoom = 'LDR-' + Math.floor(1000 + Math.random() * 9000);
 
@@ -1065,33 +1065,90 @@
       showToast(`Kode ${currentRoomCode} disalin.`);
     }
 
-    function connectLdrSignaling(roomCode, isHost) {
+    async function sendWebRtcSignal(roomCode, role, type, payload) {
+      await fetch(`/api/ldr/signal/${roomCode}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role, type, payload })
+      });
+    }
+
+    async function connectLdrSignaling(roomCode, isHost) {
+      const role = isHost ? 'host' : 'guest';
+      const remoteRole = isHost ? 'guest' : 'host';
+
+      peerConn = new RTCPeerConnection({
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      });
+
+      if (localStream) {
+        localStream.getTracks().forEach(track => peerConn.addTrack(track, localStream));
+      }
+
+      peerConn.ontrack = (event) => {
+        const remoteVid = document.getElementById('remoteVideoSplit');
+        if (remoteVid && event.streams[0]) {
+          remoteVid.srcObject = event.streams[0];
+          document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (Video Live)!';
+          document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
+          document.getElementById('remoteCamLabel').textContent = 'Pasangan (Live)';
+        }
+      };
+
+      peerConn.onicecandidate = (event) => {
+        if (event.candidate) {
+          sendWebRtcSignal(roomCode, role, 'ice', JSON.stringify(event.candidate));
+        }
+      };
+
       if (!isHost) {
-        fetch('/api/ldr/join', {
+        await fetch('/api/ldr/join', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ roomCode })
         }).catch(() => {});
-        document.getElementById('partnerConnStatus').textContent = 'Terhubung dengan Host';
-        document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
-        document.getElementById('remoteCamLabel').textContent = 'Pasangan (Terhubung)';
-        return;
+        document.getElementById('partnerConnStatus').textContent = 'Menghubungkan video...';
       }
 
-      const checkGuest = setInterval(async () => {
+      setInterval(async () => {
         try {
-          const res = await fetch(`/api/ldr/room/${roomCode}`);
-          const info = await res.json();
-          if (info.guestJoined) {
-            clearInterval(checkGuest);
-            document.getElementById('partnerConnStatus').textContent = 'Pasangan sudah bergabung!';
-            document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
-            document.getElementById('remoteCamLabel').textContent = 'Pasangan (Live)';
-            playSoftChime();
-            showToast('Pasanganmu sudah masuk ke dalam room!');
+          const res = await fetch(`/api/ldr/signal/${roomCode}`);
+          const data = await res.json();
+          const entries = Object.entries(data.signals || {}).sort((a, b) => a[1].ts - b[1].ts);
+
+          for (const [key, item] of entries) {
+            if (processedSignals.has(key) || item.role !== remoteRole) continue;
+            processedSignals.add(key);
+
+            if (item.type === 'offer' && !isHost) {
+              playSoftChime();
+              await peerConn.setRemoteDescription(new RTCSessionDescription(JSON.parse(item.payload)));
+              const answer = await peerConn.createAnswer();
+              await peerConn.setLocalDescription(answer);
+              await sendWebRtcSignal(roomCode, 'guest', 'answer', JSON.stringify(answer));
+            } else if (item.type === 'answer' && isHost) {
+              playSoftChime();
+              showToast('Pasanganmu masuk & kamera terhubung!');
+              await peerConn.setRemoteDescription(new RTCSessionDescription(JSON.parse(item.payload)));
+            } else if (item.type === 'ice') {
+              await peerConn.addIceCandidate(new RTCIceCandidate(JSON.parse(item.payload)));
+            }
+          }
+
+          if (isHost && !peerConn.localDescription) {
+            const roomRes = await fetch(`/api/ldr/room/${roomCode}`);
+            const roomInfo = await roomRes.json();
+            if (roomInfo.guestJoined) {
+              const offer = await peerConn.createOffer();
+              await peerConn.setLocalDescription(offer);
+              await sendWebRtcSignal(roomCode, 'host', 'offer', JSON.stringify(offer));
+            }
           }
         } catch (e) {}
-      }, 2500);
+      }, 2000);
     }
 
     function playSoftChime() {
@@ -1110,7 +1167,6 @@
       } catch (e) {}
     }
 
-    // Event Code Flow
     async function redeemEventCode() {
       await loadStudioConfigFromCloud();
       const code = document.getElementById('eventCodeInput').value.trim().toUpperCase();
@@ -1133,7 +1189,6 @@
       showToast(`Selamat datang di ${found.title}`);
     }
 
-    // Custom Frames & Themes
     function renderFramePills() {
       const container = document.getElementById('themePills');
       const basePills = `
@@ -1215,7 +1270,6 @@
       await syncStudioConfigToCloud();
     }
 
-    // Capture & Strip Export
     function startCaptureSequence(sec) {
       const slot = photos.findIndex(p => p === null);
       if (slot === -1) {
@@ -1378,7 +1432,6 @@
       exportStripPNG();
     }
 
-    // Owner Auth & Settings
     function openOwnerAuth() {
       toggleDrawer(false);
       document.getElementById('ownerAuthModal').style.display = 'grid';
