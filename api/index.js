@@ -2,18 +2,29 @@ import express from 'express';
 import crypto from 'crypto';
 
 const app = express();
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '8mb' }));
+app.use(express.urlencoded({ extended: true, limit: '8mb' }));
 
 const DUITKU_INQUIRY_URL =
   process.env.DUITKU_ENV === 'production'
     ? 'https://passport.duitku.com/webapi/api/merchant/v2/inquiry'
     : 'https://sandbox.duitku.com/webapi/api/merchant/v2/inquiry';
 
-// Helper Firebase Realtime Database
+// Fallback memory jika FIREBASE_DATABASE_URL belum diisi di Vercel
+const memoryStore = {
+  studioConfig: null,
+  orders: {},
+  ldr_rooms: {}
+};
+
 async function fbPatch(path, data) {
   const dbUrl = process.env.FIREBASE_DATABASE_URL;
-  if (!dbUrl) return;
+  if (!dbUrl) {
+    const parts = path.split('/');
+    if (parts[0] === 'orders') memoryStore.orders[parts[1]] = { ...(memoryStore.orders[parts[1]] || {}), ...data };
+    if (parts[0] === 'ldr_rooms') memoryStore.ldr_rooms[parts[1]] = { ...(memoryStore.ldr_rooms[parts[1]] || {}), ...data };
+    return;
+  }
   const cleanUrl = dbUrl.replace(/\/$/, '');
   await fetch(`${cleanUrl}/${path}.json`, {
     method: 'PATCH',
@@ -22,15 +33,60 @@ async function fbPatch(path, data) {
   });
 }
 
+async function fbPut(path, data) {
+  const dbUrl = process.env.FIREBASE_DATABASE_URL;
+  if (!dbUrl) {
+    if (path === 'studio_config') memoryStore.studioConfig = data;
+    return;
+  }
+  const cleanUrl = dbUrl.replace(/\/$/, '');
+  await fetch(`${cleanUrl}/${path}.json`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+}
+
 async function fbGet(path) {
   const dbUrl = process.env.FIREBASE_DATABASE_URL;
-  if (!dbUrl) return null;
+  if (!dbUrl) {
+    if (path === 'studio_config') return memoryStore.studioConfig;
+    const parts = path.split('/');
+    if (parts[0] === 'orders') return memoryStore.orders[parts[1]] || null;
+    if (parts[0] === 'ldr_rooms') return memoryStore.ldr_rooms[parts[1]] || null;
+    return null;
+  }
   const cleanUrl = dbUrl.replace(/\/$/, '');
   const res = await fetch(`${cleanUrl}/${path}.json`);
   return res.ok ? await res.json() : null;
 }
 
-// 1. Buat Transaksi QRIS Duitku (Rp 5.000 untuk LDR Booth Berdua)
+// 1. Sinkronisasi Global Konfigurasi Studio (Frame, Logo Brand, Kode Event, Promo VIP ke Semua Perangkat)
+app.get('/api/studio/config', async (req, res) => {
+  const cfg = await fbGet('studio_config');
+  res.json(cfg || {});
+});
+
+app.post('/api/studio/config', async (req, res) => {
+  await fbPut('studio_config', req.body);
+  res.json({ ok: true });
+});
+
+// 2. Buat Room LDR Gratis Saat Mode VIP / Promo Aktif (Bisa Dipakai Pasangan di HP Lain)
+app.post('/api/ldr/create-vip', async (req, res) => {
+  const { roomCode } = req.body;
+  if (!roomCode) return res.status(400).json({ ok: false });
+  const code = roomCode.toUpperCase();
+  await fbPatch(`ldr_rooms/${code}`, {
+    roomCode: code,
+    valid: true,
+    guestJoined: false,
+    createdAt: Date.now()
+  });
+  res.json({ ok: true, roomCode: code });
+});
+
+// 3. Buat Transaksi QRIS Duitku (Rp 5.000 untuk LDR Booth Berdua)
 app.post('/api/qris/create', async (req, res) => {
   try {
     const { orderId, roomCode } = req.body;
@@ -89,7 +145,7 @@ app.post('/api/qris/create', async (req, res) => {
   }
 });
 
-// 2. Webhook Callback Otomatis dari Duitku
+// 4. Webhook Callback Otomatis dari Duitku
 app.post('/api/qris/webhook', async (req, res) => {
   try {
     const { merchantCode, amount, merchantOrderId, resultCode, signature } = req.body;
@@ -113,8 +169,9 @@ app.post('/api/qris/webhook', async (req, res) => {
       });
 
       if (orderData && orderData.roomCode) {
-        await fbPatch(`ldr_rooms/${orderData.roomCode}`, {
-          roomCode: orderData.roomCode,
+        const code = orderData.roomCode.toUpperCase();
+        await fbPatch(`ldr_rooms/${code}`, {
+          roomCode: code,
           valid: true,
           guestJoined: false,
           createdAt: Date.now()
@@ -128,13 +185,13 @@ app.post('/api/qris/webhook', async (req, res) => {
   }
 });
 
-// 3. Cek Status Pembayaran QRIS
+// 5. Cek Status Pembayaran QRIS
 app.get('/api/qris/status/:orderId', async (req, res) => {
   const order = await fbGet(`orders/${req.params.orderId}`);
   res.json({ status: order?.status || 'PENDING' });
 });
 
-// 4. Cek Validitas Room LDR & Status Pasangan Masuk
+// 6. Cek Validitas Room LDR & Status Pasangan Masuk
 app.get('/api/ldr/room/:roomCode', async (req, res) => {
   const room = await fbGet(`ldr_rooms/${req.params.roomCode.toUpperCase()}`);
   res.json({
@@ -143,7 +200,7 @@ app.get('/api/ldr/room/:roomCode', async (req, res) => {
   });
 });
 
-// 5. Notifikasi Saat Pasangan Bergabung ke Room
+// 7. Notifikasi Saat Pasangan Bergabung ke Room
 app.post('/api/ldr/join', async (req, res) => {
   const { roomCode } = req.body;
   if (!roomCode) return res.status(400).json({ ok: false });
@@ -154,7 +211,7 @@ app.post('/api/ldr/join', async (req, res) => {
   res.json({ ok: true });
 });
 
-// 6. Verifikasi Pengelola (PIN + Gmail Whitelist)
+// 8. Verifikasi Pengelola (PIN + Gmail Whitelist)
 app.post('/api/owner/verify', (req, res) => {
   const { pin, email } = req.body;
   const expectedPin = process.env.OWNER_PIN || '050808';
