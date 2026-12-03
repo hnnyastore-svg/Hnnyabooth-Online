@@ -1,206 +1,177 @@
-// api/index.js - Backend Lengkap Tripay QRIS + Firebase Realtime DB + Sync Owner + LDR
 import express from 'express';
 import crypto from 'crypto';
 
 const app = express();
-app.use(express.json({ limit: '15mb' }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-Callback-Signature');
-  if (req.method === 'OPTIONS') return res.sendStatus(200);
-  next();
-});
+const DUITKU_INQUIRY_URL =
+  process.env.DUITKU_ENV === 'production'
+    ? 'https://passport.duitku.com/webapi/api/merchant/v2/inquiry'
+    : 'https://sandbox.duitku.com/webapi/api/merchant/v2/inquiry';
 
-const DB_URL = (process.env.FIREBASE_DB_URL || 'https://hnnnyabooth-online-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/$/, '');
-
-// Helper baca/tulis langsung ke Firebase Realtime Database
-async function fbGet(path) {
-  const res = await fetch(`${DB_URL}/${path}.json`);
-  return res.ok ? res.json() : null;
-}
-
-async function fbSet(path, data) {
-  const res = await fetch(`${DB_URL}/${path}.json`, {
-    method: 'PUT',
+// Helper Firebase Realtime Database
+async function fbPatch(path, data) {
+  const dbUrl = process.env.FIREBASE_DATABASE_URL;
+  if (!dbUrl) return;
+  const cleanUrl = dbUrl.replace(/\/$/, '');
+  await fetch(`${cleanUrl}/${path}.json`, {
+    method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   });
-  return res.ok ? res.json() : null;
 }
 
-async function fbDelete(path) {
-  await fetch(`${DB_URL}/${path}.json`, { method: 'DELETE' });
+async function fbGet(path) {
+  const dbUrl = process.env.FIREBASE_DATABASE_URL;
+  if (!dbUrl) return null;
+  const cleanUrl = dbUrl.replace(/\/$/, '');
+  const res = await fetch(`${cleanUrl}/${path}.json`);
+  return res.ok ? await res.json() : null;
 }
 
-app.get('/api/health', (req, res) => {
-  res.json({
-    ok: true,
-    service: 'Hnnya Booth Online API',
-    database: 'Firebase Realtime DB Connected',
-    env: process.env.TRIPAY_ENV || 'sandbox'
-  });
-});
-
-// 1. Sinkronisasi Pengaturan Owner Antar Perangkat (Permanen di Firebase)
-app.get('/api/config', async (req, res) => {
-  try {
-    const config = await fbGet('studio/config');
-    res.json({ config: config || null });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.post('/api/config', async (req, res) => {
-  try {
-    if (req.body && req.body.config) {
-      await fbSet('studio/config', req.body.config);
-    }
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// 2. Pembayaran QRIS Tripay (Sandbox & Produksi Live)
+// 1. Buat Transaksi QRIS Duitku (Rp 5.000 untuk LDR Booth Berdua)
 app.post('/api/qris/create', async (req, res) => {
   try {
-    const { orderId, amount = 4000 } = req.body;
-    if (!orderId) return res.status(400).json({ error: 'orderId wajib diisi' });
+    const { orderId, roomCode } = req.body;
+    const merchantCode = process.env.DUITKU_MERCHANT_CODE;
+    const apiKey = process.env.DUITKU_API_KEY;
+    const appUrl = process.env.APP_URL || 'https://www.hnnyabooth.my.id';
+    const paymentAmount = 5000;
 
-    await fbSet(`orders/${orderId}`, {
+    const signature = crypto
+      .createHash('md5')
+      .update(merchantCode + orderId + paymentAmount + apiKey)
+      .digest('hex');
+
+    const payload = {
+      merchantCode,
+      paymentAmount,
+      paymentMethod: 'SP',
+      merchantOrderId: orderId,
+      productDetails: `LDR Live Booth Room ${roomCode}`,
+      customerVaName: 'Pelanggan Hnnya Booth',
+      email: 'studio@hnnyabooth.my.id',
+      callbackUrl: `${appUrl}/api/qris/webhook`,
+      returnUrl: appUrl,
+      signature,
+      expiryPeriod: 15
+    };
+
+    const response = await fetch(DUITKU_INQUIRY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+
+    if (data.statusCode !== '00') {
+      return res.status(400).json({ error: data.statusMessage || 'Gagal membuat QRIS Duitku' });
+    }
+
+    await fbPatch(`orders/${orderId}`, {
+      orderId,
+      roomCode,
+      amount: paymentAmount,
       status: 'PENDING',
-      amount: Number(amount),
       createdAt: Date.now()
     });
 
-    if (!process.env.TRIPAY_API_KEY || !process.env.TRIPAY_PRIVATE_KEY || !process.env.TRIPAY_MERCHANT_CODE) {
-      return res.json({
-        orderId,
-        mode: 'sandbox_fallback',
-        message: 'Isi TRIPAY_API_KEY, TRIPAY_PRIVATE_KEY, dan TRIPAY_MERCHANT_CODE di Vercel.'
-      });
-    }
-
-    const baseUrl = process.env.TRIPAY_ENV === 'production'
-      ? 'https://tripay.co.id/api/transaction/create'
-      : 'https://tripay.co.id/api-sandbox/transaction/create';
-
-    const signature = crypto
-      .createHmac('sha256', process.env.TRIPAY_PRIVATE_KEY)
-      .update(process.env.TRIPAY_MERCHANT_CODE + orderId + Number(amount))
-      .digest('hex');
-
-    const resp = await fetch(baseUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.TRIPAY_API_KEY}`
-      },
-      body: JSON.stringify({
-        method: 'QRIS',
-        merchant_ref: orderId,
-        amount: Number(amount),
-        customer_name: 'Pengunjung Hnnya Booth Online',
-        customer_email: 'customer@hnnyabooth.id',
-        order_items: [{ name: 'Paket Premium 2 Strip PNG + 1 GIF', price: Number(amount), quantity: 1 }],
-        callback_url: `https://${req.headers.host}/api/qris/webhook`,
-        signature
-      })
-    });
-
-    const data = await resp.json();
     res.json({
       orderId,
-      qrUrl: data?.data?.qr_url || '',
-      qrString: data?.data?.qr_string || '',
-      reference: data?.data?.reference || ''
+      roomCode,
+      paymentUrl: data.paymentUrl,
+      qrString: data.qrString
     });
   } catch (err) {
-    res.status(500).json({ error: 'Gagal membuat QRIS Tripay', detail: err.message });
+    res.status(500).json({ error: 'Terjadi gangguan saat menghubungi Duitku' });
   }
 });
 
-// 3. Webhook Otomatis Lunas dari Tripay
+// 2. Webhook Callback Otomatis dari Duitku
 app.post('/api/qris/webhook', async (req, res) => {
-  const sig = req.headers['x-callback-signature'];
-  if (process.env.TRIPAY_PRIVATE_KEY) {
-    const expected = crypto
-      .createHmac('sha256', process.env.TRIPAY_PRIVATE_KEY)
-      .update(JSON.stringify(req.body))
+  try {
+    const { merchantCode, amount, merchantOrderId, resultCode, signature } = req.body;
+    const expectedCode = process.env.DUITKU_MERCHANT_CODE;
+    const apiKey = process.env.DUITKU_API_KEY;
+
+    const validSig = crypto
+      .createHash('md5')
+      .update(merchantCode + amount + merchantOrderId + apiKey)
       .digest('hex');
-    if (sig !== expected) return res.status(401).json({ success: false, error: 'Invalid signature' });
+
+    if (merchantCode !== expectedCode || signature !== validSig) {
+      return res.status(401).send('Invalid Signature');
+    }
+
+    if (resultCode === '00') {
+      const orderData = await fbGet(`orders/${merchantOrderId}`);
+      await fbPatch(`orders/${merchantOrderId}`, {
+        status: 'PAID',
+        paidAt: Date.now()
+      });
+
+      if (orderData && orderData.roomCode) {
+        await fbPatch(`ldr_rooms/${orderData.roomCode}`, {
+          roomCode: orderData.roomCode,
+          valid: true,
+          guestJoined: false,
+          createdAt: Date.now()
+        });
+      }
+    }
+
+    res.status(200).send('OK');
+  } catch (err) {
+    res.status(500).send('Webhook Error');
   }
-  const { merchant_ref, status } = req.body || {};
-  if (merchant_ref && status === 'PAID') {
-    const existing = (await fbGet(`orders/${merchant_ref}`)) || {};
-    await fbSet(`orders/${merchant_ref}`, { ...existing, status: 'PAID', paidAt: Date.now() });
-  }
-  res.json({ success: true });
 });
 
+// 3. Cek Status Pembayaran QRIS
 app.get('/api/qris/status/:orderId', async (req, res) => {
-  const record = await fbGet(`orders/${req.params.orderId}`);
-  res.json({ status: record ? record.status : 'PENDING' });
+  const order = await fbGet(`orders/${req.params.orderId}`);
+  res.json({ status: order?.status || 'PENDING' });
 });
 
-// 4. Mode LDR 2-Perangkat Lintas HP (Tersimpan di Firebase)
-app.get('/api/ldr/room/:code', async (req, res) => {
-  const code = req.params.code.toUpperCase();
-  const room = await fbGet(`ldrRooms/${code}`);
-  res.json(room || { photos: [] });
+// 4. Cek Validitas Room LDR & Status Pasangan Masuk
+app.get('/api/ldr/room/:roomCode', async (req, res) => {
+  const room = await fbGet(`ldr_rooms/${req.params.roomCode.toUpperCase()}`);
+  res.json({
+    valid: Boolean(room?.valid),
+    guestJoined: Boolean(room?.guestJoined)
+  });
 });
 
-app.post('/api/ldr/room/:code', async (req, res) => {
-  const code = req.params.code.toUpperCase();
-  const existing = (await fbGet(`ldrRooms/${code}`)) || { photos: [] };
-  const incoming = Array.isArray(req.body?.photos) ? req.body.photos : [];
-  const merged = [];
-  for (let i = 0; i < 8; i++) {
-    merged[i] = incoming[i] || (existing.photos && existing.photos[i]) || null;
-  }
-  await fbSet(`ldrRooms/${code}`, { photos: merged, updatedAt: Date.now() });
-  res.json({ ok: true, photos: merged });
-});
-
-app.delete('/api/ldr/room/:code', async (req, res) => {
-  await fbDelete(`ldrRooms/${req.params.code.toUpperCase()}`);
+// 5. Notifikasi Saat Pasangan Bergabung ke Room
+app.post('/api/ldr/join', async (req, res) => {
+  const { roomCode } = req.body;
+  if (!roomCode) return res.status(400).json({ ok: false });
+  await fbPatch(`ldr_rooms/${roomCode.toUpperCase()}`, {
+    guestJoined: true,
+    joinedAt: Date.now()
+  });
   res.json({ ok: true });
 });
 
-// 5. Verifikasi Keamanan Owner
+// 6. Verifikasi Pengelola (PIN + Gmail Whitelist)
 app.post('/api/owner/verify', (req, res) => {
-  const { pin, email, emailVerified } = req.body || {};
+  const { pin, email } = req.body;
+  const expectedPin = process.env.OWNER_PIN || '050808';
+  const validPin = pin === expectedPin;
 
   const whitelist = (process.env.OWNER_GMAIL_WHITELIST || '')
     .split(',')
-    .map((s) => s.trim().toLowerCase())
+    .map(item => item.trim().toLowerCase())
     .filter(Boolean);
 
-  const normalizedEmail = String(email || '').trim().toLowerCase();
-  const isEmailAllowed =
-    whitelist.length === 0 ? Boolean(normalizedEmail) : whitelist.includes(normalizedEmail);
+  const validEmail =
+    whitelist.length === 0 || (email && whitelist.includes(email.toLowerCase()));
 
-  // Langkah 1 wajib terpenuhi: email valid & sudah terverifikasi
-  if (!emailVerified || !isEmailAllowed) {
-    return res.status(403).json({
-      authorized: false,
-      reason: 'EMAIL_NOT_VERIFIED'
-    });
+  if (validPin && validEmail) {
+    return res.json({ authorized: true });
   }
-
-  // Langkah 2 wajib terpenuhi: PIN 6 digit sesuai
-  const isPinValid = Boolean(process.env.OWNER_PIN) && pin === process.env.OWNER_PIN;
-  if (!isPinValid) {
-    return res.status(403).json({
-      authorized: false,
-      reason: 'INVALID_PIN'
-    });
-  }
-
-  return res.json({ authorized: true });
+  res.status(403).json({ authorized: false });
 });
 
 export default app;
