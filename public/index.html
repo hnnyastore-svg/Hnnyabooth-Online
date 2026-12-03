@@ -537,7 +537,7 @@
         </div>
         <p style="font-size:11.5px; color:var(--text-muted); margin-top:12px;">
           Ingin menyewa kode privat &amp; frame khusus untuk acara kampus atau pesta?
-          <a href="https://wa.me/6285885051906?text=Halo%20Hnnya%20Booth,%20saya%20ingin%20sewa%20paket%20Event%20Photobooth." target="_blank" style="color:#fff;">Hubungi Admin</a>
+          <a href="https://wa.me/6281200000000?text=Halo%20Hnnya%20Booth,%20saya%20ingin%20sewa%20paket%20Event%20Photobooth." target="_blank" style="color:#fff;">Hubungi Admin</a>
         </p>
       </div>
     </div>
@@ -733,7 +733,7 @@
       <div>Hnnya Booth &bull; Online Photobooth &amp; LDR Studio</div>
       <div>
         Butuh Website atau AI Chatbot untuk Bisnis?
-        <a href="https://wa.me/6285885051906?text=Halo%20HNYA%20Studio,%20saya%20tertarik%20membuat%20website%20atau%20AI%20chatbot." target="_blank">HNYA Studio</a>
+        <a href="https://wa.me/6281200000000?text=Halo%20HNYA%20Studio,%20saya%20tertarik%20membuat%20website%20atau%20AI%20chatbot." target="_blank">HNYA Studio</a>
       </div>
     </footer>
   </div>
@@ -782,9 +782,6 @@
     let pendingCustomFrameUrl = '';
     let pendingEventLogoUrl = '';
     let activeEventData = null;
-
-    let peerConn = null;
-    const processedSignals = new Set();
 
     let studioConfig = {
       brandName: 'Hnnya Booth',
@@ -1065,6 +1062,12 @@
       showToast(`Kode ${currentRoomCode} disalin.`);
     }
 
+    // Koneksi Video Call WebRTC Cepat (STUN + TURN Relay)
+    let peerConn = null;
+    let signalPollTimer = null;
+    const processedSignals = new Set();
+    const pendingIceCandidates = [];
+
     async function sendWebRtcSignal(roomCode, role, type, payload) {
       await fetch(`/api/ldr/signal/${roomCode}`, {
         method: 'POST',
@@ -1073,14 +1076,41 @@
       });
     }
 
+    async function flushIceCandidates() {
+      if (!peerConn || !peerConn.remoteDescription) return;
+      while (pendingIceCandidates.length > 0) {
+        const cand = pendingIceCandidates.shift();
+        try {
+          await peerConn.addIceCandidate(new RTCIceCandidate(cand));
+        } catch (e) {}
+      }
+    }
+
     async function connectLdrSignaling(roomCode, isHost) {
+      if (signalPollTimer) clearInterval(signalPollTimer);
+      if (peerConn) {
+        try { peerConn.close(); } catch (e) {}
+      }
+      processedSignals.clear();
+      pendingIceCandidates.length = 0;
+
       const role = isHost ? 'host' : 'guest';
       const remoteRole = isHost ? 'guest' : 'host';
 
       peerConn = new RTCPeerConnection({
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
+          { urls: 'stun:stun1.l.google.com:19302' },
+          {
+            urls: 'turn:openrelay.metered.ca:80',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          },
+          {
+            urls: 'turn:openrelay.metered.ca:443',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          }
         ]
       });
 
@@ -1092,9 +1122,17 @@
         const remoteVid = document.getElementById('remoteVideoSplit');
         if (remoteVid && event.streams[0]) {
           remoteVid.srcObject = event.streams[0];
-          document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (Video Live)!';
+          remoteVid.play().catch(() => {});
+          document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (Live)!';
           document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
           document.getElementById('remoteCamLabel').textContent = 'Pasangan (Live)';
+        }
+      };
+
+      peerConn.oniceconnectionstatechange = () => {
+        if (peerConn.iceConnectionState === 'connected' || peerConn.iceConnectionState === 'completed') {
+          document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (Live)!';
+          document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
         }
       };
 
@@ -1113,7 +1151,9 @@
         document.getElementById('partnerConnStatus').textContent = 'Menghubungkan video...';
       }
 
-      setInterval(async () => {
+      let offerSent = false;
+
+      signalPollTimer = setInterval(async () => {
         try {
           const res = await fetch(`/api/ldr/signal/${roomCode}`);
           const data = await res.json();
@@ -1126,6 +1166,7 @@
             if (item.type === 'offer' && !isHost) {
               playSoftChime();
               await peerConn.setRemoteDescription(new RTCSessionDescription(JSON.parse(item.payload)));
+              await flushIceCandidates();
               const answer = await peerConn.createAnswer();
               await peerConn.setLocalDescription(answer);
               await sendWebRtcSignal(roomCode, 'guest', 'answer', JSON.stringify(answer));
@@ -1133,22 +1174,29 @@
               playSoftChime();
               showToast('Pasanganmu masuk & kamera terhubung!');
               await peerConn.setRemoteDescription(new RTCSessionDescription(JSON.parse(item.payload)));
+              await flushIceCandidates();
             } else if (item.type === 'ice') {
-              await peerConn.addIceCandidate(new RTCIceCandidate(JSON.parse(item.payload)));
+              const candObj = JSON.parse(item.payload);
+              if (peerConn.remoteDescription) {
+                await peerConn.addIceCandidate(new RTCIceCandidate(candObj));
+              } else {
+                pendingIceCandidates.push(candObj);
+              }
             }
           }
 
-          if (isHost && !peerConn.localDescription) {
+          if (isHost && !offerSent) {
             const roomRes = await fetch(`/api/ldr/room/${roomCode}`);
             const roomInfo = await roomRes.json();
             if (roomInfo.guestJoined) {
+              offerSent = true;
               const offer = await peerConn.createOffer();
               await peerConn.setLocalDescription(offer);
               await sendWebRtcSignal(roomCode, 'host', 'offer', JSON.stringify(offer));
             }
           }
         } catch (e) {}
-      }, 2000);
+      }, 700);
     }
 
     function playSoftChime() {
