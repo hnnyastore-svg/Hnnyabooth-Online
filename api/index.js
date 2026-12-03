@@ -10,7 +10,6 @@ const DUITKU_INQUIRY_URL =
     ? 'https://passport.duitku.com/webapi/api/merchant/v2/inquiry'
     : 'https://sandbox.duitku.com/webapi/api/merchant/v2/inquiry';
 
-// Fallback memory jika FIREBASE_DATABASE_URL belum diisi di Vercel
 const memoryStore = {
   studioConfig: null,
   orders: {},
@@ -61,7 +60,7 @@ async function fbGet(path) {
   return res.ok ? await res.json() : null;
 }
 
-// 1. Sinkronisasi Global Konfigurasi Studio (Frame, Logo Brand, Kode Event, Promo VIP ke Semua Perangkat)
+// 1. Sinkronisasi Global Konfigurasi Studio
 app.get('/api/studio/config', async (req, res) => {
   const cfg = await fbGet('studio_config');
   res.json(cfg || {});
@@ -72,7 +71,7 @@ app.post('/api/studio/config', async (req, res) => {
   res.json({ ok: true });
 });
 
-// 2. Buat Room LDR Gratis Saat Mode VIP / Promo Aktif (Bisa Dipakai Pasangan di HP Lain)
+// 2. Buat Room LDR Gratis Saat Mode VIP / Promo Aktif
 app.post('/api/ldr/create-vip', async (req, res) => {
   const { roomCode } = req.body;
   if (!roomCode) return res.status(400).json({ ok: false });
@@ -211,7 +210,28 @@ app.post('/api/ldr/join', async (req, res) => {
   res.json({ ok: true });
 });
 
-// 8. Verifikasi Pengelola (PIN + Gmail Whitelist)
+// 8. Jalur Sinyal Video Call (WebRTC) Antar 2 Perangkat
+app.post('/api/ldr/signal/:roomCode', async (req, res) => {
+  const code = req.params.roomCode.toUpperCase();
+  const { role, type, payload } = req.body;
+  if (!code || !role || !type) return res.status(400).json({ ok: false });
+  const key = `${role}_${type}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+  await fbPatch(`ldr_rooms/${code}/webrtc/${key}`, {
+    role,
+    type,
+    payload,
+    ts: Date.now()
+  });
+  res.json({ ok: true });
+});
+
+app.get('/api/ldr/signal/:roomCode', async (req, res) => {
+  const code = req.params.roomCode.toUpperCase();
+  const signals = await fbGet(`ldr_rooms/${code}/webrtc`);
+  res.json({ signals: signals || {} });
+});
+
+// 9. Verifikasi Pengelola (PIN + Gmail Whitelist)
 app.post('/api/owner/verify', (req, res) => {
   const { pin, email } = req.body;
   const expectedPin = process.env.OWNER_PIN || '050808';
