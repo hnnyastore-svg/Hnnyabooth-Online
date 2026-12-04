@@ -48,7 +48,7 @@
     .container {
       position: relative;
       z-index: 1;
-      max-width: 1080px;
+      max-width: 1040px;
       margin: 0 auto;
       padding: 18px 16px 60px;
     }
@@ -62,7 +62,7 @@
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(22px);
       border-radius: 20px;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
 
     .header-left {
@@ -166,25 +166,25 @@
     .hero {
       text-align: center;
       max-width: 620px;
-      margin: 0 auto 28px;
+      margin: 0 auto 24px;
     }
 
     .hero h2 {
-      font-size: clamp(28px, 4.5vw, 40px);
+      font-size: clamp(26px, 4vw, 36px);
       font-weight: 700;
       line-height: 1.18;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .hero p {
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--text-muted);
       line-height: 1.6;
     }
 
     .workspace {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.25fr 0.75fr;
       gap: 20px;
       align-items: start;
     }
@@ -197,8 +197,8 @@
       background: var(--glass);
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(22px);
-      border-radius: 22px;
-      padding: 20px;
+      border-radius: 20px;
+      padding: 18px;
     }
 
     .panel-header {
@@ -207,10 +207,10 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    .panel-header h3 { font-size: 15px; font-weight: 600; }
+    .panel-header h3 { font-size: 14.5px; font-weight: 600; }
 
     .clean-input, .clean-select {
       width: 100%;
@@ -230,10 +230,10 @@
       background: #ffffff;
       color: #090d16;
       border: none;
-      padding: 10px 16px;
-      border-radius: 11px;
+      padding: 9px 15px;
+      border-radius: 10px;
       font-family: 'Poppins', sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -242,10 +242,10 @@
       background: rgba(255, 255, 255, 0.07);
       color: #f8fafc;
       border: 1px solid var(--glass-border);
-      padding: 10px 15px;
-      border-radius: 11px;
+      padding: 9px 14px;
+      border-radius: 10px;
       font-family: 'Poppins', sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
     }
 
@@ -254,10 +254,10 @@
       width: 100%;
       aspect-ratio: 4 / 3;
       background: #04060a;
-      border-radius: 16px;
+      border-radius: 14px;
       overflow: hidden;
       border: 1px solid var(--glass-border);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .split-cams {
@@ -320,7 +320,7 @@
       place-items: center;
       background: rgba(0, 0, 0, 0.5);
       font-family: 'Inter', sans-serif;
-      font-size: 68px;
+      font-size: 64px;
       font-weight: 700;
       z-index: 4;
     }
@@ -329,13 +329,13 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .chip {
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 99px;
-      font-size: 12px;
+      font-size: 11.5px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--glass-border);
       color: var(--text-muted);
@@ -349,14 +349,15 @@
       font-weight: 500;
     }
 
+    /* Ukuran strip lebih ringkas dan proporsional */
     .strip-card {
       background: #ffffff;
       color: #0f172a;
-      padding: 14px 14px 18px;
-      border-radius: 12px;
-      max-width: 265px;
-      margin: 0 auto 16px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      padding: 10px 10px 12px;
+      border-radius: 10px;
+      max-width: 212px;
+      margin: 0 auto 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
       position: relative;
       overflow: hidden;
     }
@@ -368,29 +369,29 @@
     .event-strip-header {
       display: none;
       align-items: center;
-      gap: 8px;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
+      gap: 6px;
+      padding-bottom: 7px;
+      margin-bottom: 7px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.3);
     }
 
     .event-strip-header img {
-      width: 26px;
-      height: 26px;
+      width: 20px;
+      height: 20px;
       object-fit: contain;
-      border-radius: 5px;
+      border-radius: 4px;
     }
 
-    .strip-slots { display: grid; gap: 9px; position: relative; z-index: 1; }
+    .strip-slots { display: grid; gap: 7px; position: relative; z-index: 1; }
 
     .strip-slot {
       aspect-ratio: 4 / 3;
       background: rgba(148, 163, 184, 0.18);
-      border-radius: 6px;
+      border-radius: 5px;
       overflow: hidden;
       display: grid;
       place-items: center;
-      font-size: 11px;
+      font-size: 10.5px;
       cursor: pointer;
     }
 
@@ -408,19 +409,19 @@
     }
 
     .strip-footer {
-      margin-top: 12px;
+      margin-top: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 600;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       position: relative;
       z-index: 3;
     }
 
-    .strip-brand-mini { display: flex; align-items: center; gap: 5px; }
-    .strip-brand-mini img { width: 14px; height: 14px; object-fit: contain; }
+    .strip-brand-mini { display: flex; align-items: center; gap: 4px; }
+    .strip-brand-mini img { width: 12px; height: 12px; object-fit: contain; }
 
     .toast {
       position: fixed;
@@ -472,8 +473,8 @@
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
 
     footer {
-      margin-top: 48px;
-      padding-top: 20px;
+      margin-top: 44px;
+      padding-top: 18px;
       border-top: 1px solid var(--glass-border);
       display: flex;
       flex-wrap: wrap;
@@ -573,11 +574,11 @@
         </div>
 
         <!-- Info Kode Room LDR -->
-        <div id="ldrActiveBar" style="display:none; background:rgba(255,255,255,0.06); border:1px solid var(--glass-border); border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+        <div id="ldrActiveBar" style="display:none; background:rgba(255,255,255,0.06); border:1px solid var(--glass-border); border-radius:12px; padding:10px 14px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div style="display:flex; align-items:center; gap:8px;">
               <span style="font-size:12px; color:var(--text-muted);">Kode Room:</span>
-              <strong id="activeRoomCodeDisplay" style="font-size:14px; letter-spacing:1px; color:#fff;">-</strong>
+              <strong id="activeRoomCodeDisplay" style="font-size:13.5px; letter-spacing:1px; color:#fff;">-</strong>
               <button class="btn-subtle" style="padding:4px 10px; font-size:11px;" onclick="copyActiveRoomCode()">Salin</button>
             </div>
             <span id="partnerConnStatus" style="font-size:12px; color:#fbbf24;">Menunggu pasangan bergabung...</span>
@@ -602,7 +603,7 @@
           <div class="countdown-box" id="countdownOverlay">3</div>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
           <button class="btn-solid" onclick="startCaptureSequence(3)">Ambil Foto (3 Detik)</button>
           <button class="btn-subtle" onclick="startCaptureSequence(0)">Jepret Langsung</button>
           <button class="btn-subtle" onclick="resetPhotos()">Ulangi Semua</button>
@@ -638,8 +639,8 @@
           <div class="event-strip-header" id="eventStripHeader">
             <img id="eventStripLogoImg" src="" alt="Logo Event" style="display:none;" />
             <div>
-              <div id="eventStripTitleText" style="font-size:11px; font-weight:700; line-height:1.2;">NAMA ACARA</div>
-              <div style="font-size:9px; opacity:0.75;">Private Event Edition</div>
+              <div id="eventStripTitleText" style="font-size:10.5px; font-weight:700; line-height:1.2;">NAMA ACARA</div>
+              <div style="font-size:8.5px; opacity:0.75;">Private Event Edition</div>
             </div>
           </div>
 
@@ -711,9 +712,9 @@
             Gunakan pola berlubang transparan ini di Canva atau Affinity agar ukuran desain sesuai dengan posisi foto.
           </p>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn-subtle" onclick="downloadTransparentTemplate(600, 1800, 3, 'strip-reguler-3foto')">Pola Reguler 3 Foto (600x1800)</button>
-            <button class="btn-subtle" onclick="downloadTransparentTemplate(1080, 1920, 3, 'ldr-split-berdua')">Pola LDR Berdua (1080x1920)</button>
-            <button class="btn-subtle" onclick="downloadTransparentTemplate(1080, 2400, 3, 'event-custom-frame')">Pola Frame Event (1080x2400)</button>
+            <button class="btn-subtle" onclick="downloadTransparentTemplate(540, 1440, 3, 'strip-reguler-3foto')">Pola Reguler 3 Foto (540x1440)</button>
+            <button class="btn-subtle" onclick="downloadTransparentTemplate(720, 1600, 3, 'ldr-split-berdua')">Pola LDR Berdua (720x1600)</button>
+            <button class="btn-subtle" onclick="downloadTransparentTemplate(720, 1800, 3, 'event-custom-frame')">Pola Frame Event (720x1800)</button>
           </div>
         </div>
       </div>
@@ -1092,7 +1093,7 @@
       showToast(`Kode ${currentRoomCode} disalin.`);
     }
 
-    // Dual-Engine: WebRTC cepat (5 detik) + Fallback Live Frame Relay otomatis
+    // Dual-Engine ringan: WebRTC + Fallback Live Frame Relay hemat bandwidth
     let peerConn = null;
     let signalPollTimer = null;
     let relaySendTimer = null;
@@ -1138,29 +1139,27 @@
       if (relayPollTimer) clearInterval(relayPollTimer);
 
       const frameCanvas = document.createElement('canvas');
-      frameCanvas.width = 320;
-      frameCanvas.height = 240;
+      frameCanvas.width = 240;
+      frameCanvas.height = 180;
       const frameCtx = frameCanvas.getContext('2d');
 
-      // Kirim frame kamera sendiri secara ringan setiap 900ms
       relaySendTimer = setInterval(async () => {
-        if (webrtcConnected || !currentRoomCode) return;
+        if (webrtcConnected || !currentRoomCode || currentSection !== 'ldr') return;
         const srcVideo = document.getElementById('localVideoSplit');
         if (!srcVideo || !srcVideo.srcObject || srcVideo.readyState < 2) return;
         try {
-          frameCtx.drawImage(srcVideo, 0, 0, 320, 240);
-          const dataUrl = frameCanvas.toDataURL('image/jpeg', 0.45);
+          frameCtx.drawImage(srcVideo, 0, 0, 240, 180);
+          const dataUrl = frameCanvas.toDataURL('image/jpeg', 0.35);
           await fetch(`/api/ldr/frame/${roomCode}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ role, frame: dataUrl })
           });
         } catch (e) {}
-      }, 900);
+      }, 1600);
 
-      // Ambil frame pasangan setiap 850ms agar selalu tampil tanpa menunggu 2 menit
       relayPollTimer = setInterval(async () => {
-        if (webrtcConnected || !currentRoomCode) return;
+        if (webrtcConnected || !currentRoomCode || currentSection !== 'ldr') return;
         try {
           const res = await fetch(`/api/ldr/frame/${roomCode}`);
           const data = await res.json();
@@ -1177,7 +1176,7 @@
             }
           }
         } catch (e) {}
-      }, 850);
+      }, 1500);
     }
 
     async function connectLdrSignaling(roomCode, isHost) {
@@ -1193,11 +1192,10 @@
         ? 'Menunggu pasangan bergabung...'
         : 'Menghubungkan ke pasangan...';
 
-      // Jalankan relay frame otomatis agar tetap muncul meskipun WebRTC terhambat NAT seluler
       startFallbackFrameRelay(roomCode, role, remoteRole);
 
       peerConn = new RTCPeerConnection({
-        iceCandidatePoolSize: 10,
+        iceCandidatePoolSize: 6,
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
@@ -1223,6 +1221,8 @@
         const fallbackImg = document.getElementById('remoteFallbackImg');
         if (remoteVid && event.streams[0]) {
           webrtcConnected = true;
+          if (relaySendTimer) clearInterval(relaySendTimer);
+          if (relayPollTimer) clearInterval(relayPollTimer);
           if (fallbackImg) fallbackImg.style.display = 'none';
           remoteVid.srcObject = event.streams[0];
           remoteVid.play().catch(() => {});
@@ -1247,20 +1247,9 @@
       }
 
       let offerSent = false;
-      const startedAt = Date.now();
 
       signalPollTimer = setInterval(async () => {
         try {
-          // Jika lewat 5 detik WebRTC belum nyambung, pastikan status relay langsung tampil rapi
-          if (!webrtcConnected && Date.now() - startedAt > 5000) {
-            const img = document.getElementById('remoteFallbackImg');
-            if (img && img.src) {
-              document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (Live)!';
-              document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
-              document.getElementById('remoteCamLabel').textContent = 'Pasangan (Live)';
-            }
-          }
-
           const res = await fetch(`/api/ldr/signal/${roomCode}`);
           const data = await res.json();
           const entries = Object.entries(data.signals || {}).sort((a, b) => a[1].ts - b[1].ts);
@@ -1302,7 +1291,7 @@
             }
           }
         } catch (e) {}
-      }, 750);
+      }, 1100);
     }
 
     function playSoftChime() {
@@ -1450,10 +1439,39 @@
       }, 1000);
     }
 
+    // Crop proporsional (cover) agar tidak gepeng atau melebar
+    function drawCoverProp(ctx, source, dx, dy, dw, dh, mirrorX = true) {
+      const sw = source.videoWidth || source.naturalWidth || source.width || 640;
+      const sh = source.videoHeight || source.naturalHeight || source.height || 480;
+      if (!sw || !sh) return;
+
+      const srcRatio = sw / sh;
+      const dstRatio = dw / dh;
+      let sx = 0, sy = 0, sWidth = sw, sHeight = sh;
+
+      if (srcRatio > dstRatio) {
+        sWidth = sh * dstRatio;
+        sx = (sw - sWidth) / 2;
+      } else {
+        sHeight = sw / dstRatio;
+        sy = (sh - sHeight) / 2;
+      }
+
+      ctx.save();
+      if (mirrorX) {
+        ctx.translate(dx + dw, dy);
+        ctx.scale(-1, 1);
+        ctx.drawImage(source, sx, sy, sWidth, sHeight, 0, 0, dw, dh);
+      } else {
+        ctx.drawImage(source, sx, sy, sWidth, sHeight, dx, dy, dw, dh);
+      }
+      ctx.restore();
+    }
+
     function grabFrame(slotIndex) {
       const canvas = document.createElement('canvas');
       const isSplit = currentSection === 'ldr' && isLdrRoomJoined;
-      canvas.width = isSplit ? 960 : 640;
+      canvas.width = 640;
       canvas.height = 480;
       const ctx = canvas.getContext('2d');
       ctx.filter = currentFilter;
@@ -1461,32 +1479,30 @@
       const vLocal = isSplit ? document.getElementById('localVideoSplit') : document.getElementById('localVideoSingle');
 
       if (isSplit) {
-        ctx.save();
-        ctx.translate(480, 0);
-        ctx.scale(-1, 1);
-        if (vLocal.srcObject) ctx.drawImage(vLocal, 0, 0, 480, 480);
-        else { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 480, 480); }
-        ctx.restore();
+        if (vLocal && vLocal.srcObject && vLocal.readyState >= 2) {
+          drawCoverProp(ctx, vLocal, 0, 0, 320, 480, true);
+        } else {
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, 320, 480);
+        }
 
         const vRemote = document.getElementById('remoteVideoSplit');
         const fallbackImg = document.getElementById('remoteFallbackImg');
-        ctx.save();
-        ctx.translate(960, 0);
-        ctx.scale(-1, 1);
-        if (vRemote && vRemote.srcObject) {
-          ctx.drawImage(vRemote, 0, 0, 480, 480);
-        } else if (fallbackImg && fallbackImg.style.display !== 'none' && fallbackImg.src) {
-          ctx.drawImage(fallbackImg, 0, 0, 480, 480);
+        if (vRemote && vRemote.srcObject && vRemote.readyState >= 2) {
+          drawCoverProp(ctx, vRemote, 320, 0, 320, 480, true);
+        } else if (fallbackImg && fallbackImg.style.display !== 'none' && fallbackImg.complete && fallbackImg.naturalWidth > 0) {
+          drawCoverProp(ctx, fallbackImg, 320, 0, 320, 480, true);
         } else {
           ctx.fillStyle = '#1e293b';
-          ctx.fillRect(0, 0, 480, 480);
+          ctx.fillRect(320, 0, 320, 480);
         }
-        ctx.restore();
       } else {
-        ctx.translate(640, 0);
-        ctx.scale(-1, 1);
-        if (vLocal.srcObject) ctx.drawImage(vLocal, 0, 0, 640, 480);
-        else { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 640, 480); }
+        if (vLocal && vLocal.srcObject && vLocal.readyState >= 2) {
+          drawCoverProp(ctx, vLocal, 0, 0, 640, 480, true);
+        } else {
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, 640, 480);
+        }
       }
 
       photos[slotIndex] = canvas.toDataURL('image/png');
@@ -1530,8 +1546,8 @@
         return;
       }
       const out = document.createElement('canvas');
-      out.width = 600;
-      out.height = 1520;
+      out.width = 480;
+      out.height = 1220;
       const ctx = out.getContext('2d');
 
       const bgMap = { white: '#ffffff', ocean: '#064985', crimson: '#4a0808', noir: '#111318' };
@@ -1540,26 +1556,29 @@
       ctx.fillStyle = bgMap[currentTheme] || '#ffffff';
       ctx.fillRect(0, 0, out.width, out.height);
 
-      let offsetY = 36;
+      let offsetY = 24;
       if (currentSection === 'event' && activeEventData) {
         ctx.fillStyle = fgMap[currentTheme];
-        ctx.font = 'bold 20px Inter, sans-serif';
-        ctx.fillText(activeEventData.title, 36, 56);
-        offsetY = 85;
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.fillText(activeEventData.title, 24, 44);
+        offsetY = 64;
       }
 
       let done = 0;
       photos.forEach((src, idx) => {
         const img = new Image();
         img.onload = () => {
-          ctx.drawImage(img, 36, offsetY + idx * 435, 528, 396);
+          const slotW = 432;
+          const slotH = 324;
+          const yPos = offsetY + idx * (slotH + 22);
+          drawCoverProp(ctx, img, 24, yPos, slotW, slotH, false);
           done++;
           if (done === 3) {
             const finishDownload = () => {
               ctx.fillStyle = fgMap[currentTheme];
-              ctx.font = 'bold 18px Inter, sans-serif';
+              ctx.font = 'bold 14px Inter, sans-serif';
               const brandTxt = document.getElementById('stripBrandLabel').textContent;
-              ctx.fillText(brandTxt, 36, 1465);
+              ctx.fillText(brandTxt, 24, out.height - 24);
 
               const a = document.createElement('a');
               a.download = `hnnyabooth-${Date.now()}.png`;
