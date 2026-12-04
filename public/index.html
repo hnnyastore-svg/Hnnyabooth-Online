@@ -897,17 +897,23 @@
     }
 
     async function initCamera() {
+      if (localStream && localStream.active) return localStream;
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
-        document.getElementById('localVideoSingle').srcObject = localStream;
-        document.getElementById('localVideoSplit').srcObject = localStream;
       } catch (e) {
         try {
           localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-          document.getElementById('localVideoSingle').srcObject = localStream;
-          document.getElementById('localVideoSplit').srcObject = localStream;
-        } catch (err) {}
+        } catch (err) {
+          localStream = null;
+        }
       }
+      if (localStream) {
+        const v1 = document.getElementById('localVideoSingle');
+        const v2 = document.getElementById('localVideoSplit');
+        if (v1) v1.srcObject = localStream;
+        if (v2) v2.srcObject = localStream;
+      }
+      return localStream;
     }
 
     function selectSection(section) {
@@ -1094,13 +1100,19 @@
       processedSignals.clear();
       pendingIceCandidates.length = 0;
 
+      // Pastikan kamera lokal menyala sebelum koneksi dimulai
+      const stream = await initCamera();
+
       const role = isHost ? 'host' : 'guest';
       const remoteRole = isHost ? 'guest' : 'host';
 
       peerConn = new RTCPeerConnection({
+        iceCandidatePoolSize: 10,
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun3.l.google.com:19302' },
           {
             urls: 'turn:openrelay.metered.ca:80',
             username: 'openrelayproject',
@@ -1110,12 +1122,17 @@
             urls: 'turn:openrelay.metered.ca:443',
             username: 'openrelayproject',
             credential: 'openrelayproject'
+          },
+          {
+            urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
           }
         ]
       });
 
-      if (localStream) {
-        localStream.getTracks().forEach(track => peerConn.addTrack(track, localStream));
+      if (stream) {
+        stream.getTracks().forEach(track => peerConn.addTrack(track, stream));
       }
 
       peerConn.ontrack = (event) => {
@@ -1130,9 +1147,12 @@
       };
 
       peerConn.oniceconnectionstatechange = () => {
-        if (peerConn.iceConnectionState === 'connected' || peerConn.iceConnectionState === 'completed') {
+        const st = peerConn.iceConnectionState;
+        if (st === 'connected' || st === 'completed') {
           document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (Live)!';
           document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
+        } else if (st === 'checking') {
+          document.getElementById('partnerConnStatus').textContent = 'Menyambungkan jaringan kamera...';
         }
       };
 
@@ -1190,7 +1210,7 @@
             const roomInfo = await roomRes.json();
             if (roomInfo.guestJoined) {
               offerSent = true;
-              const offer = await peerConn.createOffer();
+              const offer = await peerConn.createOffer({ offerToReceiveVideo: true, offerToReceiveAudio: true });
               await peerConn.setLocalDescription(offer);
               await sendWebRtcSignal(roomCode, 'host', 'offer', JSON.stringify(offer));
             }
