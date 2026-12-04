@@ -280,12 +280,33 @@
       background: #0b0f17;
       display: grid;
       place-items: center;
+      overflow: hidden;
+    }
+
+    .remote-cam-box video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .remote-fallback-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: none;
     }
 
     .cam-label {
       position: absolute;
       bottom: 8px;
       left: 8px;
+      z-index: 3;
       background: rgba(0, 0, 0, 0.65);
       padding: 3px 9px;
       border-radius: 99px;
@@ -301,6 +322,7 @@
       font-family: 'Inter', sans-serif;
       font-size: 68px;
       font-weight: 700;
+      z-index: 4;
     }
 
     .pill-row {
@@ -572,6 +594,7 @@
             </div>
             <div class="remote-cam-box">
               <video id="remoteVideoSplit" autoplay playsinline></video>
+              <img id="remoteFallbackImg" class="remote-fallback-img" alt="Pasangan" />
               <span class="cam-label" id="remoteCamLabel">Pasangan (Menunggu...)</span>
             </div>
           </div>
@@ -847,6 +870,7 @@
       if (!localOwnerVip) {
         isLdrRoomJoined = false;
         currentRoomCode = '';
+        stopLdrConnection();
       }
       updateVipButtonsUI();
       showToast(localOwnerVip ? 'VIP Lokal aktif: Buat room LDR gratis untuk tes.' : 'VIP Lokal dimatikan: Kembali ke mode berbayar Rp 5.000.');
@@ -1068,11 +1092,28 @@
       showToast(`Kode ${currentRoomCode} disalin.`);
     }
 
-    // Koneksi Video Call WebRTC Cepat (STUN + TURN Relay)
+    // Dual-Engine: WebRTC cepat (5 detik) + Fallback Live Frame Relay otomatis
     let peerConn = null;
     let signalPollTimer = null;
+    let relaySendTimer = null;
+    let relayPollTimer = null;
+    let webrtcConnected = false;
     const processedSignals = new Set();
     const pendingIceCandidates = [];
+
+    function stopLdrConnection() {
+      if (signalPollTimer) clearInterval(signalPollTimer);
+      if (relaySendTimer) clearInterval(relaySendTimer);
+      if (relayPollTimer) clearInterval(relayPollTimer);
+      signalPollTimer = null;
+      relaySendTimer = null;
+      relayPollTimer = null;
+      webrtcConnected = false;
+      if (peerConn) {
+        try { peerConn.close(); } catch (e) {}
+        peerConn = null;
+      }
+    }
 
     async function sendWebRtcSignal(roomCode, role, type, payload) {
       await fetch(`/api/ldr/signal/${roomCode}`, {
@@ -1092,27 +1133,74 @@
       }
     }
 
+    function startFallbackFrameRelay(roomCode, role, remoteRole) {
+      if (relaySendTimer) clearInterval(relaySendTimer);
+      if (relayPollTimer) clearInterval(relayPollTimer);
+
+      const frameCanvas = document.createElement('canvas');
+      frameCanvas.width = 320;
+      frameCanvas.height = 240;
+      const frameCtx = frameCanvas.getContext('2d');
+
+      // Kirim frame kamera sendiri secara ringan setiap 900ms
+      relaySendTimer = setInterval(async () => {
+        if (webrtcConnected || !currentRoomCode) return;
+        const srcVideo = document.getElementById('localVideoSplit');
+        if (!srcVideo || !srcVideo.srcObject || srcVideo.readyState < 2) return;
+        try {
+          frameCtx.drawImage(srcVideo, 0, 0, 320, 240);
+          const dataUrl = frameCanvas.toDataURL('image/jpeg', 0.45);
+          await fetch(`/api/ldr/frame/${roomCode}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role, frame: dataUrl })
+          });
+        } catch (e) {}
+      }, 900);
+
+      // Ambil frame pasangan setiap 850ms agar selalu tampil tanpa menunggu 2 menit
+      relayPollTimer = setInterval(async () => {
+        if (webrtcConnected || !currentRoomCode) return;
+        try {
+          const res = await fetch(`/api/ldr/frame/${roomCode}`);
+          const data = await res.json();
+          const partnerFrame = data.frames?.[remoteRole];
+          if (partnerFrame && partnerFrame.data) {
+            const img = document.getElementById('remoteFallbackImg');
+            const vid = document.getElementById('remoteVideoSplit');
+            if (img && (!vid || !vid.srcObject)) {
+              img.src = partnerFrame.data;
+              img.style.display = 'block';
+              document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (Live)!';
+              document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
+              document.getElementById('remoteCamLabel').textContent = 'Pasangan (Live)';
+            }
+          }
+        } catch (e) {}
+      }, 850);
+    }
+
     async function connectLdrSignaling(roomCode, isHost) {
-      if (signalPollTimer) clearInterval(signalPollTimer);
-      if (peerConn) {
-        try { peerConn.close(); } catch (e) {}
-      }
+      stopLdrConnection();
       processedSignals.clear();
       pendingIceCandidates.length = 0;
 
-      // Pastikan kamera lokal menyala sebelum koneksi dimulai
       const stream = await initCamera();
-
       const role = isHost ? 'host' : 'guest';
       const remoteRole = isHost ? 'guest' : 'host';
+
+      document.getElementById('partnerConnStatus').textContent = isHost
+        ? 'Menunggu pasangan bergabung...'
+        : 'Menghubungkan ke pasangan...';
+
+      // Jalankan relay frame otomatis agar tetap muncul meskipun WebRTC terhambat NAT seluler
+      startFallbackFrameRelay(roomCode, role, remoteRole);
 
       peerConn = new RTCPeerConnection({
         iceCandidatePoolSize: 10,
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' },
-          { urls: 'stun:stun3.l.google.com:19302' },
           {
             urls: 'turn:openrelay.metered.ca:80',
             username: 'openrelayproject',
@@ -1120,11 +1208,6 @@
           },
           {
             urls: 'turn:openrelay.metered.ca:443',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          },
-          {
-            urls: 'turn:openrelay.metered.ca:443?transport=tcp',
             username: 'openrelayproject',
             credential: 'openrelayproject'
           }
@@ -1137,22 +1220,15 @@
 
       peerConn.ontrack = (event) => {
         const remoteVid = document.getElementById('remoteVideoSplit');
+        const fallbackImg = document.getElementById('remoteFallbackImg');
         if (remoteVid && event.streams[0]) {
+          webrtcConnected = true;
+          if (fallbackImg) fallbackImg.style.display = 'none';
           remoteVid.srcObject = event.streams[0];
           remoteVid.play().catch(() => {});
-          document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (Live)!';
+          document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (HD Live)!';
           document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
           document.getElementById('remoteCamLabel').textContent = 'Pasangan (Live)';
-        }
-      };
-
-      peerConn.oniceconnectionstatechange = () => {
-        const st = peerConn.iceConnectionState;
-        if (st === 'connected' || st === 'completed') {
-          document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (Live)!';
-          document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
-        } else if (st === 'checking') {
-          document.getElementById('partnerConnStatus').textContent = 'Menyambungkan jaringan kamera...';
         }
       };
 
@@ -1168,13 +1244,23 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ roomCode })
         }).catch(() => {});
-        document.getElementById('partnerConnStatus').textContent = 'Menghubungkan video...';
       }
 
       let offerSent = false;
+      const startedAt = Date.now();
 
       signalPollTimer = setInterval(async () => {
         try {
+          // Jika lewat 5 detik WebRTC belum nyambung, pastikan status relay langsung tampil rapi
+          if (!webrtcConnected && Date.now() - startedAt > 5000) {
+            const img = document.getElementById('remoteFallbackImg');
+            if (img && img.src) {
+              document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (Live)!';
+              document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
+              document.getElementById('remoteCamLabel').textContent = 'Pasangan (Live)';
+            }
+          }
+
           const res = await fetch(`/api/ldr/signal/${roomCode}`);
           const data = await res.json();
           const entries = Object.entries(data.signals || {}).sort((a, b) => a[1].ts - b[1].ts);
@@ -1216,7 +1302,7 @@
             }
           }
         } catch (e) {}
-      }, 700);
+      }, 750);
     }
 
     function playSoftChime() {
@@ -1383,11 +1469,18 @@
         ctx.restore();
 
         const vRemote = document.getElementById('remoteVideoSplit');
+        const fallbackImg = document.getElementById('remoteFallbackImg');
         ctx.save();
         ctx.translate(960, 0);
         ctx.scale(-1, 1);
-        if (vRemote.srcObject) ctx.drawImage(vRemote, 0, 0, 480, 480);
-        else { ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 480, 480); }
+        if (vRemote && vRemote.srcObject) {
+          ctx.drawImage(vRemote, 0, 0, 480, 480);
+        } else if (fallbackImg && fallbackImg.style.display !== 'none' && fallbackImg.src) {
+          ctx.drawImage(fallbackImg, 0, 0, 480, 480);
+        } else {
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(0, 0, 480, 480);
+        }
         ctx.restore();
       } else {
         ctx.translate(640, 0);
