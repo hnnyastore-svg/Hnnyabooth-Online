@@ -349,7 +349,6 @@
       font-weight: 500;
     }
 
-    /* Ukuran strip lebih ringkas dan proporsional */
     .strip-card {
       background: #ffffff;
       color: #0f172a;
@@ -971,6 +970,7 @@
       singleCam.style.display = 'block';
 
       if (section === 'free') {
+        stopLdrConnection();
         document.getElementById('activeModeBadge').textContent = 'Gratis';
         document.getElementById('heroTitle').textContent = 'Abadikan momen kapan saja, langsung dari layar.';
         document.getElementById('heroDesc').textContent = 'Sesi reguler gratis tanpa batas. Ambil 3 pose favoritmu dan unduh hasil strip kualitas HD secara instan.';
@@ -991,6 +991,7 @@
           document.getElementById('activeRoomCodeDisplay').textContent = currentRoomCode;
         }
       } else if (section === 'event') {
+        stopLdrConnection();
         document.getElementById('activeModeBadge').textContent = 'Event';
         document.getElementById('heroTitle').textContent = 'Booth khusus acara & organisasi.';
         document.getElementById('heroDesc').textContent = 'Masukkan kode akses acara untuk membuka frame resmi dan mengunduh hasil foto secara privat.';
@@ -1093,7 +1094,6 @@
       showToast(`Kode ${currentRoomCode} disalin.`);
     }
 
-    // Dual-Engine ringan: WebRTC + Fallback Live Frame Relay hemat bandwidth
     let peerConn = null;
     let signalPollTimer = null;
     let relaySendTimer = null;
@@ -1102,13 +1102,23 @@
     const processedSignals = new Set();
     const pendingIceCandidates = [];
 
+    function stopRelayTimers() {
+      if (relaySendTimer) {
+        clearInterval(relaySendTimer);
+        relaySendTimer = null;
+      }
+      if (relayPollTimer) {
+        clearInterval(relayPollTimer);
+        relayPollTimer = null;
+      }
+    }
+
     function stopLdrConnection() {
-      if (signalPollTimer) clearInterval(signalPollTimer);
-      if (relaySendTimer) clearInterval(relaySendTimer);
-      if (relayPollTimer) clearInterval(relayPollTimer);
-      signalPollTimer = null;
-      relaySendTimer = null;
-      relayPollTimer = null;
+      if (signalPollTimer) {
+        clearInterval(signalPollTimer);
+        signalPollTimer = null;
+      }
+      stopRelayTimers();
       webrtcConnected = false;
       if (peerConn) {
         try { peerConn.close(); } catch (e) {}
@@ -1135,8 +1145,7 @@
     }
 
     function startFallbackFrameRelay(roomCode, role, remoteRole) {
-      if (relaySendTimer) clearInterval(relaySendTimer);
-      if (relayPollTimer) clearInterval(relayPollTimer);
+      stopRelayTimers();
 
       const frameCanvas = document.createElement('canvas');
       frameCanvas.width = 240;
@@ -1144,7 +1153,10 @@
       const frameCtx = frameCanvas.getContext('2d');
 
       relaySendTimer = setInterval(async () => {
-        if (webrtcConnected || !currentRoomCode || currentSection !== 'ldr') return;
+        if (webrtcConnected || !currentRoomCode || currentSection !== 'ldr') {
+          stopRelayTimers();
+          return;
+        }
         const srcVideo = document.getElementById('localVideoSplit');
         if (!srcVideo || !srcVideo.srcObject || srcVideo.readyState < 2) return;
         try {
@@ -1159,7 +1171,10 @@
       }, 1600);
 
       relayPollTimer = setInterval(async () => {
-        if (webrtcConnected || !currentRoomCode || currentSection !== 'ldr') return;
+        if (webrtcConnected || !currentRoomCode || currentSection !== 'ldr') {
+          stopRelayTimers();
+          return;
+        }
         try {
           const res = await fetch(`/api/ldr/frame/${roomCode}`);
           const data = await res.json();
@@ -1221,14 +1236,25 @@
         const fallbackImg = document.getElementById('remoteFallbackImg');
         if (remoteVid && event.streams[0]) {
           webrtcConnected = true;
-          if (relaySendTimer) clearInterval(relaySendTimer);
-          if (relayPollTimer) clearInterval(relayPollTimer);
+          stopRelayTimers();
           if (fallbackImg) fallbackImg.style.display = 'none';
           remoteVid.srcObject = event.streams[0];
           remoteVid.play().catch(() => {});
           document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (HD Live)!';
           document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
           document.getElementById('remoteCamLabel').textContent = 'Pasangan (Live)';
+        }
+      };
+
+      peerConn.oniceconnectionstatechange = () => {
+        const st = peerConn?.iceConnectionState;
+        if (st === 'connected' || st === 'completed') {
+          webrtcConnected = true;
+          stopRelayTimers();
+          document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (HD Live)!';
+          document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
+        } else if (st === 'checking' && !webrtcConnected) {
+          document.getElementById('partnerConnStatus').textContent = 'Menyambungkan jaringan kamera...';
         }
       };
 
@@ -1247,9 +1273,19 @@
       }
 
       let offerSent = false;
+      const startedAt = Date.now();
 
       signalPollTimer = setInterval(async () => {
         try {
+          if (!webrtcConnected && Date.now() - startedAt > 5000) {
+            const img = document.getElementById('remoteFallbackImg');
+            if (img && img.src) {
+              document.getElementById('partnerConnStatus').textContent = 'Pasangan terhubung (Live)!';
+              document.getElementById('partnerConnStatus').style.color = '#6ee7b7';
+              document.getElementById('remoteCamLabel').textContent = 'Pasangan (Live)';
+            }
+          }
+
           const res = await fetch(`/api/ldr/signal/${roomCode}`);
           const data = await res.json();
           const entries = Object.entries(data.signals || {}).sort((a, b) => a[1].ts - b[1].ts);
@@ -1439,8 +1475,7 @@
       }, 1000);
     }
 
-    // Crop proporsional (cover) agar tidak gepeng atau melebar
-    function drawCoverProp(ctx, source, dx, dy, dw, dh, mirrorX = true) {
+    function drawCoverProp(ctx, source, dx, dy, dw, dh, mirrorX = false) {
       const sw = source.videoWidth || source.naturalWidth || source.width || 640;
       const sh = source.videoHeight || source.naturalHeight || source.height || 480;
       if (!sw || !sh) return;
