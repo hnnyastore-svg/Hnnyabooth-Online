@@ -2,8 +2,8 @@ import express from 'express';
 import crypto from 'crypto';
 
 const app = express();
-app.use(express.json({ limit: '8mb' }));
-app.use(express.urlencoded({ extended: true, limit: '8mb' }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 const DUITKU_INQUIRY_URL =
   process.env.DUITKU_ENV === 'production'
@@ -210,7 +210,7 @@ app.post('/api/ldr/join', async (req, res) => {
   res.json({ ok: true });
 });
 
-// 8. Jalur Sinyal Video Call (WebRTC) Antar 2 Perangkat
+// 8. Jalur Sinyal WebRTC Antar 2 Perangkat
 app.post('/api/ldr/signal/:roomCode', async (req, res) => {
   const code = req.params.roomCode.toUpperCase();
   const { role, type, payload } = req.body;
@@ -231,7 +231,27 @@ app.get('/api/ldr/signal/:roomCode', async (req, res) => {
   res.json({ signals: signals || {} });
 });
 
-// 9. Verifikasi Pengelola (PIN + Gmail Whitelist)
+// 9. Jalur Relay Frame Kamera Real-Time (Fallback Otomatis Saat WebRTC Terhambat Jaringan)
+app.post('/api/ldr/frame/:roomCode', async (req, res) => {
+  const code = req.params.roomCode.toUpperCase();
+  const { role, frame } = req.body;
+  if (!code || !role || !frame) return res.status(400).json({ ok: false });
+  await fbPatch(`ldr_rooms/${code}/liveFrames`, {
+    [role]: {
+      data: frame,
+      ts: Date.now()
+    }
+  });
+  res.json({ ok: true });
+});
+
+app.get('/api/ldr/frame/:roomCode', async (req, res) => {
+  const code = req.params.roomCode.toUpperCase();
+  const frames = await fbGet(`ldr_rooms/${code}/liveFrames`);
+  res.json({ frames: frames || {} });
+});
+
+// 10. Verifikasi Pengelola (PIN + Gmail Whitelist)
 app.post('/api/owner/verify', (req, res) => {
   const { pin, email } = req.body;
   const expectedPin = process.env.OWNER_PIN || '050808';
