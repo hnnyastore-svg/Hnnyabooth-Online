@@ -5,10 +5,17 @@ const app = express();
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-const DUITKU_INQUIRY_URL =
-  process.env.DUITKU_ENV === 'production'
-    ? 'https://passport.duitku.com/webapi/api/merchant/v2/inquiry'
-    : 'https://sandbox.duitku.com/webapi/api/merchant/v2/inquiry';
+const isProduction = () => process.env.MIDTRANS_IS_PRODUCTION === 'true';
+
+const MIDTRANS_SNAP_URL = () =>
+  isProduction()
+    ? 'https://app.midtrans.com/snap/v1/transactions'
+    : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
+
+const MIDTRANS_STATUS_URL = (orderId) =>
+  isProduction()
+    ? `https://api.midtrans.com/v2/${encodeURIComponent(orderId)}/status`
+    : `https://api.sandbox.midtrans.com/v2/${encodeURIComponent(orderId)}/status`;
 
 const memoryStore = {
   studioConfig: null,
@@ -60,6 +67,20 @@ async function fbGet(path) {
   return res.ok ? await res.json() : null;
 }
 
+function getMidtransAuthHeader() {
+  const serverKey = process.env.MIDTRANS_SERVER_KEY || '';
+  return 'Basic ' + Buffer.from(serverKey + ':').toString('base64');
+}
+
+// 0. Public Client Config (Client Key & Mode Midtrans untuk Snap.js)
+app.get('/api/payment/config', (req, res) => {
+  res.json({
+    clientKey: process.env.MIDTRANS_CLIENT_KEY || '',
+    isProduction: isProduction(),
+    configured: Boolean(process.env.MIDTRANS_SERVER_KEY && process.env.MIDTRANS_CLIENT_KEY)
+  });
+});
+
 // 1. Sinkronisasi Global Konfigurasi Studio
 app.get('/api/studio/config', async (req, res) => {
   const cfg = await fbGet('studio_config');
@@ -85,44 +106,57 @@ app.post('/api/ldr/create-vip', async (req, res) => {
   res.json({ ok: true, roomCode: code });
 });
 
-// 3. Buat Transaksi QRIS Duitku (Rp 5.000 untuk LDR Booth Berdua)
+// 3. Buat Transaksi Midtrans Snap (Rp 5.000 untuk LDR Booth Berdua)
 app.post('/api/qris/create', async (req, res) => {
   try {
     const { orderId, roomCode } = req.body;
-    const merchantCode = process.env.DUITKU_MERCHANT_CODE;
-    const apiKey = process.env.DUITKU_API_KEY;
-    const appUrl = process.env.APP_URL || 'https://www.hnnyabooth.my.id';
+    const serverKey = process.env.MIDTRANS_SERVER_KEY;
+    const appUrl = (process.env.APP_URL || 'https://hnyabooth.vercel.app').replace(/\/$/, '');
     const paymentAmount = 5000;
 
-    const signature = crypto
-      .createHash('md5')
-      .update(merchantCode + orderId + paymentAmount + apiKey)
-      .digest('hex');
+    if (!serverKey) {
+      return res.status(400).json({
+        error: 'MIDTRANS_SERVER_KEY belum diisi di Environment Variables Vercel.'
+      });
+    }
 
     const payload = {
-      merchantCode,
-      paymentAmount,
-      paymentMethod: 'SP',
-      merchantOrderId: orderId,
-      productDetails: `LDR Live Booth Room ${roomCode}`,
-      customerVaName: 'Pelanggan Hnnya Booth',
-      email: 'studio@hnnyabooth.my.id',
-      callbackUrl: `${appUrl}/api/qris/webhook`,
-      returnUrl: appUrl,
-      signature,
-      expiryPeriod: 15
+      transaction_details: {
+        order_id: orderId,
+        gross_amount: paymentAmount
+      },
+      item_details: [
+        {
+          id: 'LDR-BOOTH-SESSION',
+          price: paymentAmount,
+          quantity: 1,
+          name: `HNYA Booth LDR Room ${roomCode}`
+        }
+      ],
+      customer_details: {
+        first_name: 'Tamu HNYA Booth',
+        email: 'tamu@hnyabooth.id'
+      },
+      callbacks: {
+        finish: appUrl
+      }
     };
 
-    const response = await fetch(DUITKU_INQUIRY_URL, {
+    const response = await fetch(MIDTRANS_SNAP_URL(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        Authorization: getMidtransAuthHeader()
+      },
       body: JSON.stringify(payload)
     });
 
     const data = await response.json();
 
-    if (data.statusCode !== '00') {
-      return res.status(400).json({ error: data.statusMessage || 'Gagal membuat QRIS Duitku' });
+    if (!response.ok || !data.token) {
+      const errMsg = (data.error_messages && data.error_messages.join(', ')) || 'Gagal membuat sesi pembayaran Midtrans';
+      return res.status(400).json({ error: errMsg });
     }
 
     await fbPatch(`orders/${orderId}`, {
@@ -130,39 +164,56 @@ app.post('/api/qris/create', async (req, res) => {
       roomCode,
       amount: paymentAmount,
       status: 'PENDING',
+      snapToken: data.token,
+      redirectUrl: data.redirect_url || '',
       createdAt: Date.now()
     });
 
     res.json({
       orderId,
       roomCode,
-      paymentUrl: data.paymentUrl,
-      qrString: data.qrString
+      snapToken: data.token,
+      paymentUrl: data.redirect_url
     });
   } catch (err) {
-    res.status(500).json({ error: 'Terjadi gangguan saat menghubungi Duitku' });
+    res.status(500).json({ error: 'Terjadi gangguan saat menghubungi Midtrans' });
   }
 });
 
-// 4. Webhook Callback Otomatis dari Duitku
+// 4. Webhook Notification Otomatis dari Midtrans
 app.post('/api/qris/webhook', async (req, res) => {
   try {
-    const { merchantCode, amount, merchantOrderId, resultCode, signature } = req.body;
-    const expectedCode = process.env.DUITKU_MERCHANT_CODE;
-    const apiKey = process.env.DUITKU_API_KEY;
+    const {
+      order_id,
+      status_code,
+      gross_amount,
+      signature_key,
+      transaction_status,
+      fraud_status
+    } = req.body;
 
-    const validSig = crypto
-      .createHash('md5')
-      .update(merchantCode + amount + merchantOrderId + apiKey)
+    const serverKey = process.env.MIDTRANS_SERVER_KEY || '';
+    const expectedSig = crypto
+      .createHash('sha512')
+      .update(`${order_id}${status_code}${gross_amount}${serverKey}`)
       .digest('hex');
 
-    if (merchantCode !== expectedCode || signature !== validSig) {
+    if (!signature_key || signature_key !== expectedSig) {
       return res.status(401).send('Invalid Signature');
     }
 
-    if (resultCode === '00') {
-      const orderData = await fbGet(`orders/${merchantOrderId}`);
-      await fbPatch(`orders/${merchantOrderId}`, {
+    const isSuccess =
+      transaction_status === 'settlement' ||
+      (transaction_status === 'capture' && (!fraud_status || fraud_status === 'accept'));
+
+    const isFailed =
+      transaction_status === 'cancel' ||
+      transaction_status === 'deny' ||
+      transaction_status === 'expire';
+
+    if (isSuccess) {
+      const orderData = await fbGet(`orders/${order_id}`);
+      await fbPatch(`orders/${order_id}`, {
         status: 'PAID',
         paidAt: Date.now()
       });
@@ -176,6 +227,10 @@ app.post('/api/qris/webhook', async (req, res) => {
           createdAt: Date.now()
         });
       }
+    } else if (isFailed) {
+      await fbPatch(`orders/${order_id}`, {
+        status: 'FAILED'
+      });
     }
 
     res.status(200).send('OK');
@@ -184,9 +239,46 @@ app.post('/api/qris/webhook', async (req, res) => {
   }
 });
 
-// 5. Cek Status Pembayaran QRIS
+// 5. Cek Status Pembayaran (Cek Database + Verifikasi Langsung ke API Midtrans agar Instan)
 app.get('/api/qris/status/:orderId', async (req, res) => {
-  const order = await fbGet(`orders/${req.params.orderId}`);
+  const { orderId } = req.params;
+  const order = await fbGet(`orders/${orderId}`);
+  if (order?.status === 'PAID') {
+    return res.json({ status: 'PAID' });
+  }
+
+  // Fallback verifikasi aktif langsung ke Midtrans API jika webhook belum sempat masuk
+  if (process.env.MIDTRANS_SERVER_KEY) {
+    try {
+      const mtRes = await fetch(MIDTRANS_STATUS_URL(orderId), {
+        headers: {
+          Accept: 'application/json',
+          Authorization: getMidtransAuthHeader()
+        }
+      });
+      if (mtRes.ok) {
+        const mtData = await mtRes.json();
+        const txStatus = mtData.transaction_status;
+        if (txStatus === 'settlement' || txStatus === 'capture') {
+          await fbPatch(`orders/${orderId}`, {
+            status: 'PAID',
+            paidAt: Date.now()
+          });
+          if (order?.roomCode) {
+            const code = order.roomCode.toUpperCase();
+            await fbPatch(`ldr_rooms/${code}`, {
+              roomCode: code,
+              valid: true,
+              guestJoined: false,
+              createdAt: Date.now()
+            });
+          }
+          return res.json({ status: 'PAID' });
+        }
+      }
+    } catch (e) {}
+  }
+
   res.json({ status: order?.status || 'PENDING' });
 });
 
