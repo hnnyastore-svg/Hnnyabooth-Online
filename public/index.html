@@ -3,7 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hnnya Booth — Online Photobooth &amp; LDR Studio</title>
+  <title>HNYA Booth — Online Photobooth &amp; LDR Studio</title>
+  <meta name="description" content="HNYA Booth Studio — Online Photobooth gratis &amp; LDR Live Booth berdua lintas kota dengan beragam frame lucu estetik dan unduhan HD instan." />
+  <meta name="application-name" content="HNYA Booth" />
+  <meta name="apple-mobile-web-app-title" content="HNYA Booth" />
+  <meta name="theme-color" content="#080a0f" />
+
+  <!-- Favicon & Apple Touch Icon untuk Google Search & Browser -->
+  <link rel="icon" type="image/png" sizes="512x512" href="/favicon-hnya-booth.png" />
+  <link rel="shortcut icon" href="/favicon-hnya-booth.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="/favicon-hnya-booth.png" />
+
+  <!-- Open Graph / Social Media Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="HNYA Booth" />
+  <meta property="og:title" content="HNYA Booth — Online Photobooth &amp; LDR Studio" />
+  <meta property="og:description" content="Foto bareng pasangan meski beda kota atau photobooth gratis dengan koleksi frame estetik HD di HNYA Booth." />
+  <meta property="og:image" content="/logo-hnya-booth.png" />
+
+  <!-- Google Search Site Name & Organization Logo Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "HNYA Booth",
+        "alternateName": ["HNYA Booth Studio", "Hnnya Booth"],
+        "url": "https://hnyabooth.vercel.app/"
+      },
+      {
+        "@type": "Organization",
+        "name": "HNYA Booth",
+        "url": "https://hnyabooth.vercel.app/",
+        "logo": "https://hnyabooth.vercel.app/favicon-hnya-booth.png"
+      }
+    ]
+  }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -84,23 +122,21 @@
     }
 
     .brand-logo-box {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.08);
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #0d1017;
       border: 1px solid var(--glass-border);
       display: grid;
       place-items: center;
-      font-family: 'Inter', sans-serif;
-      font-weight: 700;
-      font-size: 14px;
       overflow: hidden;
+      flex-shrink: 0;
     }
 
     .brand-logo-box img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
     }
 
     .brand-title { font-size: 16px; font-weight: 700; }
@@ -340,30 +376,107 @@
       border: 1px solid var(--glass-border);
       color: var(--text-muted);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
     }
 
     .chip.active {
       background: #ffffff;
       color: #090d16;
       border-color: #ffffff;
-      font-weight: 500;
+      font-weight: 600;
     }
 
+    .chip-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(0,0,0,0.2);
+    }
+
+    /* Strip Card & Koleksi Tema Bawaan Estetik */
     .strip-card {
       background: #ffffff;
       color: #0f172a;
-      padding: 10px 10px 12px;
-      border-radius: 10px;
-      max-width: 212px;
+      padding: 11px 11px 13px;
+      border-radius: 12px;
+      max-width: 222px;
       margin: 0 auto 14px;
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
       position: relative;
       overflow: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
+    .strip-card.theme-white { background: #ffffff; color: #0f172a; }
     .strip-card.theme-ocean { background: #064985; color: #f8fafc; }
     .strip-card.theme-noir { background: #111318; color: #f8fafc; }
     .strip-card.theme-crimson { background: #4a0808; color: #f8fafc; }
+    .strip-card.theme-pastel-pink {
+      background: linear-gradient(180deg, #ffe4ec 0%, #ffc2d4 100%);
+      color: #881337;
+      border: 2px solid #fda4af;
+    }
+    .strip-card.theme-coquette {
+      background: #fdf6ec;
+      color: #7c2d12;
+      border: 2px dashed #e7c6a5;
+    }
+    .strip-card.theme-matcha {
+      background: linear-gradient(180deg, #e7f3e8 0%, #cde4cf 100%);
+      color: #14532d;
+      border: 2px solid #86efac;
+    }
+    .strip-card.theme-y2k {
+      background: linear-gradient(135deg, #cbd5e1 0%, #f1f5f9 50%, #94a3b8 100%);
+      color: #0f172a;
+      border: 2px solid #38bdf8;
+    }
+    .strip-card.theme-film {
+      background: #141414;
+      color: #facc15;
+      padding-left: 18px;
+      padding-right: 18px;
+      background-image:
+        radial-gradient(circle, #080a0f 3px, transparent 3.5px),
+        radial-gradient(circle, #080a0f 3px, transparent 3.5px);
+      background-size: 14px 18px;
+      background-position: 3px 0, calc(100% - 3px) 0;
+      background-repeat: repeat-y;
+    }
+    .strip-card.theme-starlight {
+      background: radial-gradient(circle at 20% 20%, #312e81 0%, #0f172a 100%);
+      color: #fde047;
+      border: 1.5px solid #818cf8;
+    }
+    .strip-card.theme-butter {
+      background: #fef9c3;
+      color: #713f12;
+      border: 2px solid #fde047;
+    }
+    .strip-card.theme-lavender {
+      background: linear-gradient(180deg, #f3e8ff 0%, #e9d5ff 100%);
+      color: #581c87;
+      border: 2px solid #d8b4fe;
+    }
+
+    .strip-deco-badge {
+      display: none;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      opacity: 0.9;
+    }
 
     .event-strip-header {
       display: none;
@@ -385,8 +498,8 @@
 
     .strip-slot {
       aspect-ratio: 4 / 3;
-      background: rgba(148, 163, 184, 0.18);
-      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 6px;
       overflow: hidden;
       display: grid;
       place-items: center;
@@ -420,7 +533,7 @@
     }
 
     .strip-brand-mini { display: flex; align-items: center; gap: 4px; }
-    .strip-brand-mini img { width: 12px; height: 12px; object-fit: contain; }
+    .strip-brand-mini img { width: 13px; height: 13px; object-fit: cover; border-radius: 3px; }
 
     .toast {
       position: fixed;
@@ -504,7 +617,7 @@
       <button class="nav-item" id="nav-owner" onclick="openOwnerAuth()">Pengelola</button>
     </div>
     <div style="font-size:11px; color:var(--text-muted);">
-      Hnnya Booth Studio &bull; Semarang
+      HNYA Booth Studio &bull; Semarang
     </div>
   </aside>
 
@@ -518,9 +631,11 @@
             <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
         </button>
-        <div class="brand-logo-box" id="headerLogoBox">HB</div>
+        <div class="brand-logo-box" id="headerLogoBox">
+          <img src="/favicon-hnya-booth.png" alt="HNYA Booth Logo" />
+        </div>
         <div>
-          <div class="brand-title headline" id="headerBrandName">Hnnya Booth</div>
+          <div class="brand-title headline" id="headerBrandName">HNYA Booth</div>
           <div class="brand-sub">Online Photobooth Studio</div>
         </div>
       </div>
@@ -537,7 +652,7 @@
       <div id="ldrGateContent" style="display:none;">
         <h3 style="font-size:15px; margin-bottom:6px;">Ruang Foto Jarak Jauh (2 Perangkat)</h3>
         <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;" id="ldrGateSubtext">
-          Cukup satu orang yang membayar Rp 5.000 untuk membuat kode room. Pasangan atau temanmu langsung masuk gratis menggunakan kode tersebut.
+          Cukup satu orang yang membayar Rp 5.000 via QRIS / E-Wallet untuk membuat kode room. Pasangan atau temanmu langsung masuk gratis menggunakan kode tersebut.
         </p>
         <div style="display:flex; gap:8px; margin-bottom:12px;">
           <button class="btn-solid" style="flex:1;" id="createLdrRoomBtn" onclick="handleCreateLdrRoom()">Buat Room Baru (Rp 5.000)</button>
@@ -559,7 +674,7 @@
         </div>
         <p style="font-size:11.5px; color:var(--text-muted); margin-top:12px;">
           Ingin menyewa kode privat &amp; frame khusus untuk acara kampus atau pesta?
-          <a href="https://wa.me/6285885051906?text=Halo%20Hnnya%20Booth,%20saya%20ingin%20sewa%20paket%20Event%20Photobooth." target="_blank" style="color:#fff;">Hubungi Admin</a>
+          <a href="https://wa.me/6285885051906?text=Halo%20HNYA%20Booth,%20saya%20ingin%20sewa%20paket%20Event%20Photobooth." target="_blank" style="color:#fff;">Hubungi Admin</a>
         </p>
       </div>
     </div>
@@ -613,16 +728,13 @@
           <span class="chip active" onclick="applyFilter('none', this)">Natural</span>
           <span class="chip" onclick="applyFilter('contrast(1.06) brightness(1.05) saturate(1.08)', this)">Soft Glow</span>
           <span class="chip" onclick="applyFilter('sepia(0.22) contrast(1.06)', this)">Warm Film</span>
+          <span class="chip" onclick="applyFilter('brightness(1.08) contrast(0.95) saturate(1.18)', this)">Peach Blush</span>
+          <span class="chip" onclick="applyFilter('contrast(1.12) saturate(0.85) hue-rotate(-8deg)', this)">Retro 90s</span>
           <span class="chip" onclick="applyFilter('grayscale(1) contrast(1.15)', this)">Monochrome</span>
         </div>
 
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Koleksi Frame (Sinkron Cloud):</div>
-        <div class="pill-row" id="themePills">
-          <span class="chip active" onclick="applyTheme('white', this)">Pure White</span>
-          <span class="chip" onclick="applyTheme('ocean', this)">Ocean Blue</span>
-          <span class="chip" onclick="applyTheme('crimson', this)">Crimson Red</span>
-          <span class="chip" onclick="applyTheme('noir', this)">Editorial Noir</span>
-        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Koleksi Frame Estetik &amp; Lucu:</div>
+        <div class="pill-row" id="themePills"></div>
       </div>
 
       <!-- Pratinjau Strip -->
@@ -632,8 +744,10 @@
           <span id="slotCounterText" style="font-size:12px; color:var(--text-muted);">0 / 3</span>
         </div>
 
-        <div class="strip-card" id="stripPreviewCard">
+        <div class="strip-card theme-white" id="stripPreviewCard">
           <img id="customFrameOverlayImg" class="custom-frame-overlay" src="" alt="" />
+
+          <div class="strip-deco-badge" id="stripDecoBadge"></div>
 
           <div class="event-strip-header" id="eventStripHeader">
             <img id="eventStripLogoImg" src="" alt="Logo Event" style="display:none;" />
@@ -651,8 +765,8 @@
 
           <div class="strip-footer">
             <div class="strip-brand-mini">
-              <img id="stripBrandLogoImg" src="" alt="" style="display:none;" />
-              <span id="stripBrandLabel">HNNYA BOOTH</span>
+              <img id="stripBrandLogoImg" src="/favicon-hnya-booth.png" alt="Logo" />
+              <span id="stripBrandLabel">HNYA BOOTH</span>
             </div>
             <span id="stripDateLabel">2026</span>
           </div>
@@ -686,7 +800,7 @@
         <div class="grid-2" style="margin-bottom:16px;">
           <div>
             <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Nama Brand Studio (Sinkron Semua Perangkat)</label>
-            <input type="text" id="ownerBrandInput" class="clean-input" value="Hnnya Booth" />
+            <input type="text" id="ownerBrandInput" class="clean-input" value="HNYA Booth" />
           </div>
           <div>
             <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Unggah Logo Brand (PNG/SVG)</label>
@@ -745,7 +859,7 @@
           </div>
           <div>
             <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Gmail Pengelola Terdaftar</label>
-            <input type="text" id="ownerGmailInput" class="clean-input" value="owner@hnnyabooth.my.id" />
+            <input type="text" id="ownerGmailInput" class="clean-input" value="hnnyastore@gmail.com" />
           </div>
         </div>
         <button class="btn-solid" onclick="saveSecuritySettings()">Simpan Pengaturan Keamanan</button>
@@ -753,7 +867,7 @@
     </div>
 
     <footer>
-      <div>Hnnya Booth &bull; Online Photobooth &amp; LDR Studio</div>
+      <div>HNYA Booth &bull; Online Photobooth &amp; LDR Studio</div>
       <div>
         Butuh Website atau AI Chatbot untuk Bisnis?
         <a href="https://wa.me/6285885051906?text=Halo%20HNYA%20Studio,%20saya%20tertarik%20membuat%20website%20atau%20AI%20chatbot." target="_blank">HNYA Studio</a>
@@ -761,13 +875,13 @@
     </footer>
   </div>
 
-  <!-- Modal QRIS -->
+  <!-- Modal Pembayaran Midtrans -->
   <div class="modal-backdrop" id="qrisModal">
     <div class="modal-box" style="text-align:center;">
-      <h3 style="font-size:16px; margin-bottom:4px;">Pembayaran QRIS</h3>
-      <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Bayar Rp 5.000 sekali untuk membuka LDR Booth berdua + animasi GIF.</p>
+      <h3 style="font-size:16px; margin-bottom:4px;">Pembayaran LDR Booth</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Bayar Rp 5.000 sekali via QRIS / GoPay / Dana / Bank untuk membuka room berdua.</p>
       <div id="qrisArea" style="background:#fff; color:#0f172a; padding:18px; border-radius:14px; margin-bottom:14px; font-size:13px;">
-        Menyiapkan tagihan QRIS...
+        Menyiapkan sesi pembayaran Midtrans...
       </div>
       <p id="qrisPollingText" style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Menunggu konfirmasi otomatis...</p>
       <button class="btn-subtle" onclick="closeModal('qrisModal')">Batal</button>
@@ -801,20 +915,53 @@
     let photos = [null, null, null];
     let localStream = null;
     let qrisPollTimer = null;
-    let brandLogoDataUrl = '';
+    let brandLogoDataUrl = '/favicon-hnya-booth.png';
     let pendingCustomFrameUrl = '';
     let pendingEventLogoUrl = '';
     let activeEventData = null;
+    let midtransSnapLoaded = false;
+
+    const BUILTIN_THEMES = [
+      { id: 'white', name: 'Pure White', dot: '#ffffff', deco: '' },
+      { id: 'pastel-pink', name: 'Pastel Pink', dot: '#ffc2d4', deco: '♡ SWEET MOMENTS ♡' },
+      { id: 'coquette', name: 'Coquette Ribbon', dot: '#fdf6ec', deco: '୨୧ POOKIE BOOTH ୨୧' },
+      { id: 'matcha', name: 'Matcha Latte', dot: '#cde4cf', deco: '✦ DAILY MATCHA ✦' },
+      { id: 'y2k', name: 'Y2K Cyber', dot: '#cbd5e1', deco: '★ Y2K ARCHIVE ★' },
+      { id: 'film', name: 'Retro Film', dot: '#141414', deco: 'KODAK 400 • 35MM' },
+      { id: 'starlight', name: 'Starlight Night', dot: '#312e81', deco: '☾ MIDNIGHT MEMORIES ☽' },
+      { id: 'butter', name: 'Butter Cream', dot: '#fef9c3', deco: '☀ SUNSHINE DAY ☀' },
+      { id: 'lavender', name: 'Lilac Dream', dot: '#e9d5ff', deco: '✿ DREAMY VIBES ✿' },
+      { id: 'ocean', name: 'Ocean Blue', dot: '#064985', deco: '' },
+      { id: 'crimson', name: 'Crimson Red', dot: '#4a0808', deco: '' },
+      { id: 'noir', name: 'Editorial Noir', dot: '#111318', deco: '' }
+    ];
 
     let studioConfig = {
-      brandName: 'Hnnya Booth',
-      brandLogo: '',
+      brandName: 'HNYA Booth',
+      brandLogo: '/favicon-hnya-booth.png',
       globalFreePromo: false,
       customFrames: [],
       events: {
         'WISUDA-UIN26': { title: 'Wisuda UIN Walisongo 2026', logo: '' }
       }
     };
+
+    async function initMidtransSnapScript() {
+      try {
+        const res = await fetch('/api/payment/config');
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (!cfg.clientKey) return;
+
+        const script = document.createElement('script');
+        script.src = cfg.isProduction
+          ? 'https://app.midtrans.com/snap/snap.js'
+          : 'https://app.sandbox.midtrans.com/snap/snap.js';
+        script.setAttribute('data-client-key', cfg.clientKey);
+        script.onload = () => { midtransSnapLoaded = true; };
+        document.head.appendChild(script);
+      } catch (e) {}
+    }
 
     async function loadStudioConfigFromCloud() {
       try {
@@ -829,17 +976,19 @@
     }
 
     function applyStudioConfigToUI() {
-      document.getElementById('headerBrandName').textContent = studioConfig.brandName;
-      document.getElementById('ownerBrandInput').value = studioConfig.brandName;
-      document.getElementById('stripBrandLabel').textContent = studioConfig.brandName.toUpperCase();
+      const normalizedBrand = studioConfig.brandName === 'Hnnya Booth' ? 'HNYA Booth' : studioConfig.brandName;
+      studioConfig.brandName = normalizedBrand;
 
-      if (studioConfig.brandLogo) {
-        brandLogoDataUrl = studioConfig.brandLogo;
-        document.getElementById('headerLogoBox').innerHTML = `<img src="${brandLogoDataUrl}" alt="Logo" />`;
-        const mini = document.getElementById('stripBrandLogoImg');
-        mini.src = brandLogoDataUrl;
-        mini.style.display = 'inline-block';
-      }
+      document.getElementById('headerBrandName').textContent = normalizedBrand;
+      document.getElementById('ownerBrandInput').value = normalizedBrand;
+      document.getElementById('stripBrandLabel').textContent = normalizedBrand.toUpperCase();
+
+      const logoSrc = studioConfig.brandLogo || '/favicon-hnya-booth.png';
+      brandLogoDataUrl = logoSrc;
+      document.getElementById('headerLogoBox').innerHTML = `<img src="${logoSrc}" alt="HNYA Booth Logo" />`;
+      const mini = document.getElementById('stripBrandLogoImg');
+      mini.src = logoSrc;
+      mini.style.display = 'inline-block';
 
       globalFreePromo = Boolean(studioConfig.globalFreePromo);
       updateVipButtonsUI();
@@ -861,7 +1010,7 @@
         gateText.textContent = 'Mode VIP / Promo Gratis aktif. Buat kode room sekarang dan bagikan ke pasanganmu.';
       } else {
         createBtn.textContent = 'Buat Room Baru (Rp 5.000)';
-        gateText.textContent = 'Cukup satu orang yang membayar Rp 5.000 untuk membuat kode room. Pasangan atau temanmu langsung masuk gratis menggunakan kode tersebut.';
+        gateText.textContent = 'Cukup satu orang yang membayar Rp 5.000 via QRIS / E-Wallet untuk membuat kode room. Pasangan atau temanmu langsung masuk gratis menggunakan kode tersebut.';
       }
     }
 
@@ -885,7 +1034,7 @@
     }
 
     async function syncStudioConfigToCloud() {
-      studioConfig.brandName = document.getElementById('ownerBrandInput').value.trim() || 'Hnnya Booth';
+      studioConfig.brandName = document.getElementById('ownerBrandInput').value.trim() || 'HNYA Booth';
       studioConfig.brandLogo = brandLogoDataUrl;
       applyStudioConfigToUI();
       try {
@@ -1029,7 +1178,7 @@
       const modal = document.getElementById('qrisModal');
       const area = document.getElementById('qrisArea');
       modal.style.display = 'grid';
-      area.textContent = 'Membuat tagihan QRIS Rp 5.000...';
+      area.textContent = 'Menyiapkan pembayaran Midtrans Rp 5.000...';
 
       const orderId = 'HNY-' + Date.now();
       try {
@@ -1040,21 +1189,46 @@
         });
         const data = await res.json();
 
-        if (data.paymentUrl) {
-          area.innerHTML = `<a href="${data.paymentUrl}" target="_blank" style="color:#0284c7; font-weight:600;">Buka Halaman Pembayaran QRIS Duitku</a>`;
-        } else {
-          area.textContent = data.error || 'QRIS siap dibayar.';
+        if (data.error) {
+          area.innerHTML = `<span style="color:#dc2626; font-weight:600;">${data.error}</span>`;
+          return;
+        }
+
+        // Jika Snap.js aktif, buka popup pembayaran langsung di halaman
+        if (window.snap && data.snapToken) {
+          closeModal('qrisModal');
+          window.snap.pay(data.snapToken, {
+            onSuccess: function () {
+              if (qrisPollTimer) clearInterval(qrisPollTimer);
+              enterLdrRoom(generatedRoom, true);
+            },
+            onPending: function () {
+              modal.style.display = 'grid';
+              area.innerHTML = `<p style="margin-bottom:8px;">Selesaikan pembayaran pada jendela Midtrans.</p>
+                ${data.paymentUrl ? `<a href="${data.paymentUrl}" target="_blank" style="color:#0284c7; font-weight:600;">Buka Ulang Halaman Bayar</a>` : ''}`;
+            },
+            onError: function () {
+              showToast('Pembayaran gagal atau dibatalkan.');
+            },
+            onClose: function () {
+              showToast('Jendela pembayaran ditutup.');
+            }
+          });
+        } else if (data.paymentUrl) {
+          area.innerHTML = `<a href="${data.paymentUrl}" target="_blank" style="display:inline-block; background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:600;">Bayar Sekarang via Midtrans (Rp 5.000)</a>`;
         }
 
         if (qrisPollTimer) clearInterval(qrisPollTimer);
         qrisPollTimer = setInterval(async () => {
-          const check = await fetch(`/api/qris/status/${orderId}`);
-          const st = await check.json();
-          if (st.status === 'PAID') {
-            clearInterval(qrisPollTimer);
-            closeModal('qrisModal');
-            enterLdrRoom(generatedRoom, true);
-          }
+          try {
+            const check = await fetch(`/api/qris/status/${orderId}`);
+            const st = await check.json();
+            if (st.status === 'PAID') {
+              clearInterval(qrisPollTimer);
+              closeModal('qrisModal');
+              enterLdrRoom(generatedRoom, true);
+            }
+          } catch (e) {}
         }, 3000);
       } catch (err) {
         area.textContent = 'Gagal terhubung ke server pembayaran.';
@@ -1370,14 +1544,14 @@
 
     function renderFramePills() {
       const container = document.getElementById('themePills');
-      const basePills = `
-        <span class="chip ${currentTheme === 'white' && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('white', this)">Pure White</span>
-        <span class="chip ${currentTheme === 'ocean' && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('ocean', this)">Ocean Blue</span>
-        <span class="chip ${currentTheme === 'crimson' && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('crimson', this)">Crimson Red</span>
-        <span class="chip ${currentTheme === 'noir' && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('noir', this)">Editorial Noir</span>
-      `;
+      const basePills = BUILTIN_THEMES.map(t => `
+        <span class="chip ${currentTheme === t.id && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('${t.id}', this)">
+          <span class="chip-dot" style="background:${t.dot};"></span>${t.name}
+        </span>
+      `).join('');
+
       const customPills = (studioConfig.customFrames || []).map((f, i) => `
-        <span class="chip ${customFrameOverlayUrl === f.url ? 'active' : ''}" onclick="applyCustomOverlay(${i}, this)">${f.name}</span>
+        <span class="chip ${customFrameOverlayUrl === f.url ? 'active' : ''}" onclick="applyCustomOverlay(${i}, this)">✦ ${f.name}</span>
       `).join('');
 
       container.innerHTML = basePills + customPills;
@@ -1406,8 +1580,18 @@
       overlay.style.display = 'none';
       const card = document.getElementById('stripPreviewCard');
       card.className = 'strip-card theme-' + theme;
+
+      const themeMeta = BUILTIN_THEMES.find(t => t.id === theme);
+      const decoEl = document.getElementById('stripDecoBadge');
+      if (themeMeta && themeMeta.deco) {
+        decoEl.textContent = themeMeta.deco;
+        decoEl.style.display = 'block';
+      } else {
+        decoEl.style.display = 'none';
+      }
+
       document.querySelectorAll('#themePills .chip').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
+      if (el) el.classList.add('active');
     }
 
     function applyCustomOverlay(index, el) {
@@ -1417,6 +1601,7 @@
       const overlay = document.getElementById('customFrameOverlayImg');
       overlay.src = frame.url;
       overlay.style.display = 'block';
+      document.getElementById('stripDecoBadge').style.display = 'none';
       document.querySelectorAll('#themePills .chip').forEach(c => c.classList.remove('active'));
       el.classList.add('active');
     }
@@ -1582,41 +1767,86 @@
       }
       const out = document.createElement('canvas');
       out.width = 480;
-      out.height = 1220;
+      out.height = 1260;
       const ctx = out.getContext('2d');
 
-      const bgMap = { white: '#ffffff', ocean: '#064985', crimson: '#4a0808', noir: '#111318' };
-      const fgMap = { white: '#0f172a', ocean: '#f8fafc', crimson: '#f8fafc', noir: '#f8fafc' };
+      const themePalette = {
+        white: { bg: '#ffffff', fg: '#0f172a', border: '' },
+        ocean: { bg: '#064985', fg: '#f8fafc', border: '' },
+        crimson: { bg: '#4a0808', fg: '#f8fafc', border: '' },
+        noir: { bg: '#111318', fg: '#f8fafc', border: '' },
+        'pastel-pink': { bg: '#ffd6e4', fg: '#881337', border: '#fda4af' },
+        coquette: { bg: '#fdf6ec', fg: '#7c2d12', border: '#e7c6a5' },
+        matcha: { bg: '#dcf0de', fg: '#14532d', border: '#86efac' },
+        y2k: { bg: '#e2e8f0', fg: '#0f172a', border: '#38bdf8' },
+        film: { bg: '#141414', fg: '#facc15', border: '' },
+        starlight: { bg: '#1e1b4b', fg: '#fde047', border: '#818cf8' },
+        butter: { bg: '#fef9c3', fg: '#713f12', border: '#fde047' },
+        lavender: { bg: '#efe2ff', fg: '#581c87', border: '#d8b4fe' }
+      };
 
-      ctx.fillStyle = bgMap[currentTheme] || '#ffffff';
+      const pal = themePalette[currentTheme] || themePalette.white;
+      ctx.fillStyle = pal.bg;
       ctx.fillRect(0, 0, out.width, out.height);
 
-      let offsetY = 24;
-      if (currentSection === 'event' && activeEventData) {
-        ctx.fillStyle = fgMap[currentTheme];
-        ctx.font = 'bold 16px Inter, sans-serif';
-        ctx.fillText(activeEventData.title, 24, 44);
-        offsetY = 64;
+      if (pal.border) {
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, 5, out.width - 10, out.height - 10);
       }
+
+      if (currentTheme === 'film') {
+        ctx.fillStyle = '#080a0f';
+        for (let y = 18; y < out.height - 18; y += 34) {
+          ctx.beginPath();
+          ctx.roundRect(8, y, 10, 18, 3);
+          ctx.roundRect(out.width - 18, y, 10, 18, 3);
+          ctx.fill();
+        }
+      }
+
+      const themeMeta = BUILTIN_THEMES.find(t => t.id === currentTheme);
+      let offsetY = 28;
+
+      if (currentSection === 'event' && activeEventData) {
+        ctx.fillStyle = pal.fg;
+        ctx.font = 'bold 17px Inter, sans-serif';
+        ctx.fillText(activeEventData.title, 28, 48);
+        offsetY = 72;
+      } else if (themeMeta && themeMeta.deco) {
+        ctx.fillStyle = pal.fg;
+        ctx.font = 'bold 15px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(themeMeta.deco, out.width / 2, 46);
+        ctx.textAlign = 'left';
+        offsetY = 68;
+      }
+
+      const sidePad = currentTheme === 'film' ? 30 : 24;
+      const slotW = out.width - sidePad * 2;
+      const slotH = Math.round(slotW * 0.75);
 
       let done = 0;
       photos.forEach((src, idx) => {
         const img = new Image();
         img.onload = () => {
-          const slotW = 432;
-          const slotH = 324;
           const yPos = offsetY + idx * (slotH + 22);
-          drawCoverProp(ctx, img, 24, yPos, slotW, slotH, false);
+          drawCoverProp(ctx, img, sidePad, yPos, slotW, slotH, false);
           done++;
           if (done === 3) {
             const finishDownload = () => {
-              ctx.fillStyle = fgMap[currentTheme];
-              ctx.font = 'bold 14px Inter, sans-serif';
+              ctx.fillStyle = pal.fg;
+              ctx.font = 'bold 15px Inter, sans-serif';
               const brandTxt = document.getElementById('stripBrandLabel').textContent;
-              ctx.fillText(brandTxt, 24, out.height - 24);
+              ctx.fillText(brandTxt, sidePad, out.height - 26);
+
+              ctx.font = '500 13px Poppins, sans-serif';
+              ctx.textAlign = 'right';
+              ctx.fillText(document.getElementById('stripDateLabel').textContent, out.width - sidePad, out.height - 26);
+              ctx.textAlign = 'left';
 
               const a = document.createElement('a');
-              a.download = `hnnyabooth-${Date.now()}.png`;
+              a.download = `hnyabooth-${Date.now()}.png`;
               a.href = out.toDataURL('image/png');
               a.click();
             };
@@ -1762,6 +1992,8 @@
       day: '2-digit', month: 'short', year: 'numeric'
     });
 
+    renderFramePills();
+    initMidtransSnapScript();
     loadStudioConfigFromCloud();
     initCamera();
   </script>
