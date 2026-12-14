@@ -48,13 +48,19 @@
   <main class="w-full max-w-md mx-auto space-y-7">
     <!-- HEADER PROFIL -->
     <div class="text-center space-y-3">
-      <!-- Ganti src di bawah ini sesuai nama/lokasi file logo asli kamu saat di-deploy -->
-      <div class="w-24 h-24 mx-auto rounded-2xl bg-[#09070f] border border-rose-400/40 flex items-center justify-center shadow-xl overflow-hidden">
+      <div class="w-24 h-24 mx-auto rounded-2xl bg-[#09070f] border border-rose-400/40 flex items-center justify-center shadow-xl overflow-hidden relative">
+        <!-- GANTI nilai src di bawah dengan URL publik logo kamu atau nama file yang ada di folder yang sama dengan index.html -->
         <img
+          id="boothLogoImg"
           src="./logo-hnya-booth.jpg"
-          alt="Logo Hnnya Booth Studio"
+          alt="Hnya Booth Studio"
           class="w-full h-full object-contain"
+          onerror="this.style.display='none'; document.getElementById('boothLogoFallback').classList.remove('hidden');"
         />
+        <span
+          id="boothLogoFallback"
+          class="hidden text-2xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-amber-300"
+        >HB</span>
       </div>
 
       <div>
