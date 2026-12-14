@@ -92,16 +92,51 @@ app.post('/api/studio/config', async (req, res) => {
   res.json({ ok: true });
 });
 
-// 2. Buat Room LDR Gratis Saat Mode VIP / Promo Aktif
+// 1B. Validasi Kode Event & Masa Aktif (Server-Side)
+app.post('/api/event/redeem', async (req, res) => {
+  const code = (req.body?.code || '').trim().toUpperCase();
+  if (!code) {
+    return res.status(400).json({ valid: false, message: 'Kode acara wajib diisi.' });
+  }
+
+  const cfg = await fbGet('studio_config');
+  const events = cfg?.events || {};
+  const eventData = events[code];
+
+  if (!eventData) {
+    return res.status(404).json({ valid: false, message: 'Kode acara tidak ditemukan.' });
+  }
+
+  if (eventData.expiresAt && Number(eventData.expiresAt) > 0 && Date.now() > Number(eventData.expiresAt)) {
+    return res.status(410).json({ valid: false, expired: true, message: 'Masa aktif kode acara ini sudah berakhir.' });
+  }
+
+  return res.json({ valid: true, code, event: eventData });
+});
+
+// 1C. Hapus Kode Event Tertentu via API
+app.delete('/api/event/:code', async (req, res) => {
+  const code = (req.params.code || '').trim().toUpperCase();
+  const cfg = (await fbGet('studio_config')) || {};
+  if (cfg.events && cfg.events[code]) {
+    delete cfg.events[code];
+    await fbPut('studio_config', cfg);
+  }
+  res.json({ ok: true });
+});
+
+// 2. Buat Room LDR Gratis Saat Mode VIP / Promo Aktif (Masa aktif default 6 jam)
 app.post('/api/ldr/create-vip', async (req, res) => {
-  const { roomCode } = req.body;
+  const { roomCode, durationHours = 6 } = req.body;
   if (!roomCode) return res.status(400).json({ ok: false });
   const code = roomCode.toUpperCase();
+  const now = Date.now();
   await fbPatch(`ldr_rooms/${code}`, {
     roomCode: code,
     valid: true,
     guestJoined: false,
-    createdAt: Date.now()
+    createdAt: now,
+    expiresAt: now + Number(durationHours) * 3600 * 1000
   });
   res.json({ ok: true, roomCode: code });
 });
@@ -213,9 +248,10 @@ app.post('/api/qris/webhook', async (req, res) => {
 
     if (isSuccess) {
       const orderData = await fbGet(`orders/${order_id}`);
+      const now = Date.now();
       await fbPatch(`orders/${order_id}`, {
         status: 'PAID',
-        paidAt: Date.now()
+        paidAt: now
       });
 
       if (orderData && orderData.roomCode) {
@@ -224,7 +260,8 @@ app.post('/api/qris/webhook', async (req, res) => {
           roomCode: code,
           valid: true,
           guestJoined: false,
-          createdAt: Date.now()
+          createdAt: now,
+          expiresAt: now + 6 * 3600 * 1000
         });
       }
     } else if (isFailed) {
@@ -239,7 +276,7 @@ app.post('/api/qris/webhook', async (req, res) => {
   }
 });
 
-// 5. Cek Status Pembayaran (Cek Database + Verifikasi Langsung ke API Midtrans agar Instan)
+// 5. Cek Status Pembayaran
 app.get('/api/qris/status/:orderId', async (req, res) => {
   const { orderId } = req.params;
   const order = await fbGet(`orders/${orderId}`);
@@ -247,7 +284,6 @@ app.get('/api/qris/status/:orderId', async (req, res) => {
     return res.json({ status: 'PAID' });
   }
 
-  // Fallback verifikasi aktif langsung ke Midtrans API jika webhook belum sempat masuk
   if (process.env.MIDTRANS_SERVER_KEY) {
     try {
       const mtRes = await fetch(MIDTRANS_STATUS_URL(orderId), {
@@ -260,9 +296,10 @@ app.get('/api/qris/status/:orderId', async (req, res) => {
         const mtData = await mtRes.json();
         const txStatus = mtData.transaction_status;
         if (txStatus === 'settlement' || txStatus === 'capture') {
+          const now = Date.now();
           await fbPatch(`orders/${orderId}`, {
             status: 'PAID',
-            paidAt: Date.now()
+            paidAt: now
           });
           if (order?.roomCode) {
             const code = order.roomCode.toUpperCase();
@@ -270,7 +307,8 @@ app.get('/api/qris/status/:orderId', async (req, res) => {
               roomCode: code,
               valid: true,
               guestJoined: false,
-              createdAt: Date.now()
+              createdAt: now,
+              expiresAt: now + 6 * 3600 * 1000
             });
           }
           return res.json({ status: 'PAID' });
@@ -282,12 +320,18 @@ app.get('/api/qris/status/:orderId', async (req, res) => {
   res.json({ status: order?.status || 'PENDING' });
 });
 
-// 6. Cek Validitas Room LDR & Status Pasangan Masuk
+// 6. Cek Validitas Room LDR & Masa Aktif
 app.get('/api/ldr/room/:roomCode', async (req, res) => {
   const room = await fbGet(`ldr_rooms/${req.params.roomCode.toUpperCase()}`);
+  if (!room || !room.valid) {
+    return res.json({ valid: false, guestJoined: false });
+  }
+  if (room.expiresAt && Date.now() > Number(room.expiresAt)) {
+    return res.json({ valid: false, expired: true, guestJoined: Boolean(room.guestJoined) });
+  }
   res.json({
-    valid: Boolean(room?.valid),
-    guestJoined: Boolean(room?.guestJoined)
+    valid: true,
+    guestJoined: Boolean(room.guestJoined)
   });
 });
 
@@ -323,7 +367,7 @@ app.get('/api/ldr/signal/:roomCode', async (req, res) => {
   res.json({ signals: signals || {} });
 });
 
-// 9. Jalur Relay Frame Kamera Real-Time (Fallback Otomatis Saat WebRTC Terhambat Jaringan)
+// 9. Jalur Relay Frame Kamera Real-Time
 app.post('/api/ldr/frame/:roomCode', async (req, res) => {
   const code = req.params.roomCode.toUpperCase();
   const { role, frame } = req.body;
