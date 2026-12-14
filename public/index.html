@@ -28,12 +28,10 @@
   <meta name="theme-color" content="#080a0f" />
   <link rel="canonical" href="https://www.hnnyabooth.my.id/" />
 
-  <!-- Favicon & Apple Touch Icon untuk Google Search & Browser -->
   <link rel="icon" type="image/png" sizes="512x512" href="https://www.hnnyabooth.my.id/favicon-hnya-booth.png" />
   <link rel="shortcut icon" href="https://www.hnnyabooth.my.id/favicon-hnya-booth.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="https://www.hnnyabooth.my.id/favicon-hnya-booth.png" />
 
-  <!-- Open Graph / Social Media Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.hnnyabooth.my.id/" />
   <meta property="og:site_name" content="Hnnyabooth Online" />
@@ -41,7 +39,6 @@
   <meta property="og:description" content="Foto bareng pasangan meski beda kota atau photobooth gratis dengan koleksi frame estetik HD di Hnnyabooth Online." />
   <meta property="og:image" content="https://www.hnnyabooth.my.id/logo-hnya-booth.png" />
 
-  <!-- Google Search Site Name & Organization Logo Structured Data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -305,6 +302,17 @@
       cursor: pointer;
     }
 
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
     .camera-stage {
       position: relative;
       width: 100%;
@@ -422,7 +430,6 @@
       border: 1px solid rgba(0,0,0,0.2);
     }
 
-    /* Strip Card & Koleksi Tema Bawaan Estetik */
     .strip-card {
       background: #ffffff;
       color: #0f172a;
@@ -604,6 +611,23 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
 
+    .badge-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-expired {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
     footer {
       margin-top: 44px;
       padding-top: 18px;
@@ -686,7 +710,7 @@
       <div id="eventGateContent" style="display:none;">
         <h3 style="font-size:15px; margin-bottom:6px;">Masuk ke Booth Acara</h3>
         <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
-          Masukkan kode akses acara dari panitia untuk membuka frame resmi dan menyimpan hasil foto secara privat.
+          Masukkan kode akses acara dari panitia untuk membuka frame resmi khusus acara dan mengunduh hasil foto secara privat.
         </p>
         <div style="display:flex; gap:8px;">
           <input type="text" id="eventCodeInput" class="clean-input" placeholder="Masukkan kode acara (contoh: WISUDA-UIN26)" />
@@ -716,6 +740,18 @@
               <button class="btn-subtle" style="padding:4px 10px; font-size:11px;" onclick="copyActiveRoomCode()">Salin</button>
             </div>
             <span id="partnerConnStatus" style="font-size:12px; color:#fbbf24;">Menunggu pasangan bergabung...</span>
+          </div>
+        </div>
+
+        <!-- Info Sesi Event Aktif -->
+        <div id="eventActiveBar" style="display:none; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); border-radius:12px; padding:10px 14px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="font-size:12px;">
+              <span style="color:var(--text-muted);">Sesi Event:</span>
+              <strong id="activeEventCodeBadge" style="color:#fff; margin-left:4px;">-</strong>
+              <span id="activeEventExpiryText" style="color:#7dd3fc; margin-left:8px; font-size:11px;"></span>
+            </div>
+            <button class="btn-subtle" style="padding:4px 10px; font-size:11px;" onclick="exitEventSession()">Ganti Kode</button>
           </div>
         </div>
 
@@ -753,7 +789,7 @@
           <span class="chip" onclick="applyFilter('grayscale(1) contrast(1.15)', this)">Monochrome</span>
         </div>
 
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Koleksi Frame Estetik &amp; Lucu:</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;" id="frameSectionLabel">Koleksi Frame Reguler &amp; LDR:</div>
         <div class="pill-row" id="themePills"></div>
       </div>
 
@@ -783,7 +819,7 @@
             <div class="strip-slot" onclick="clearSingleSlot(2)">Pose 3</div>
           </div>
 
-          <div class="strip-footer">
+          <div class="strip-footer" id="stripFooterBox">
             <div class="strip-brand-mini">
               <img id="stripBrandLogoImg" src="/favicon-hnya-booth.png" alt="Logo" />
               <span id="stripBrandLabel">HNYA BOOTH</span>
@@ -811,11 +847,12 @@
       </div>
 
       <div class="owner-tabs">
-        <button class="chip active" onclick="switchOwnerTab('brand', this)">1. Brand &amp; Tambah Frame</button>
-        <button class="chip" onclick="switchOwnerTab('events', this)">2. Kode Event B2B</button>
+        <button class="chip active" onclick="switchOwnerTab('brand', this)">1. Brand &amp; Frame Umum (Reguler/LDR)</button>
+        <button class="chip" onclick="switchOwnerTab('events', this)">2. Kode &amp; Frame Khusus Event</button>
         <button class="chip" onclick="switchOwnerTab('security', this)">3. Sandi &amp; Gmail</button>
       </div>
 
+      <!-- TAB 1: KHUSUS FRAME UMUM (REGULER / LDR) -->
       <div id="ownerTab-brand">
         <div class="grid-2" style="margin-bottom:16px;">
           <div>
@@ -830,13 +867,16 @@
         <button class="btn-solid" style="margin-bottom:18px;" onclick="syncStudioConfigToCloud()">Simpan Identitas Brand ke Semua HP</button>
 
         <div style="border-top:1px solid var(--glass-border); padding-top:16px; margin-bottom:18px;">
-          <h4 style="font-size:14px; margin-bottom:8px;">Tambah Frame Baru (Tampil di Semua HP Pengunjung)</h4>
+          <h4 style="font-size:14px; margin-bottom:4px;">Tambah Frame Umum (Hanya Tampil di Mode Gratis &amp; LDR)</h4>
+          <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:10px;">
+            Frame yang diunggah di sini <strong>tidak akan muncul</strong> di Mode Event agar tidak bentrok/double dengan frame klien event.
+          </p>
           <div class="grid-2" style="margin-bottom:10px;">
-            <input type="text" id="newCustomFrameName" class="clean-input" placeholder="Nama Frame (contoh: Ocean Aurora)" />
-            <input type="file" accept="image/png" class="clean-input" onchange="handleCustomFrameFile(event)" />
+            <input type="text" id="newCustomFrameName" class="clean-input" placeholder="Nama Frame Umum (contoh: Ocean Aurora)" />
+            <input type="file" id="newCustomFrameFileInput" accept="image/png" class="clean-input" onchange="handleCustomFrameFile(event)" />
           </div>
-          <button class="btn-solid" onclick="publishCustomFrameToCloud()">Tayangkan Frame ke Semua Perangkat</button>
-          <div id="cloudFramesList" style="margin-top:10px; font-size:12px; color:var(--text-muted);"></div>
+          <button class="btn-solid" onclick="publishCustomFrameToCloud()">Tayangkan Frame Umum</button>
+          <div id="cloudFramesList" style="margin-top:12px; font-size:12px; color:var(--text-muted);"></div>
         </div>
 
         <div style="border-top:1px solid var(--glass-border); padding-top:16px;">
@@ -852,7 +892,12 @@
         </div>
       </div>
 
+      <!-- TAB 2: KHUSUS REQUEST FRAME EVENT, MASA AKTIF JAM, & HAPUS KODE -->
       <div id="ownerTab-events" style="display:none;">
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">
+          Unggah desain frame PNG khusus pesanan klien acara di sini. Frame event <strong>hanya muncul</strong> saat kode acara dimasukkan.
+        </p>
+
         <div class="grid-2" style="margin-bottom:12px;">
           <div>
             <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Kode Akses Event</label>
@@ -863,14 +908,40 @@
             <input type="text" id="newEventTitle" class="clean-input" placeholder="Contoh: Wisuda UIN Walisongo 2026" />
           </div>
         </div>
-        <div style="margin-bottom:12px;">
-          <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Unggah Logo Acara / Panitia (PNG/SVG)</label>
-          <input type="file" accept="image/*" class="clean-input" onchange="handleEventLogoUpload(event)" />
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Masa Aktif Kode Event (Jam)</label>
+            <select id="newEventDurationHours" class="clean-select">
+              <option value="3">Aktif 3 Jam</option>
+              <option value="6">Aktif 6 Jam</option>
+              <option value="12">Aktif 12 Jam</option>
+              <option value="24" selected>Aktif 24 Jam (1 Hari)</option>
+              <option value="48">Aktif 48 Jam (2 Hari)</option>
+              <option value="72">Aktif 72 Jam (3 Hari)</option>
+              <option value="0">Tanpa Batas Waktu</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Upload Frame PNG Khusus Event (Wajib Transparan di Lubang Foto)</label>
+            <input type="file" id="newEventFrameInput" accept="image/png" class="clean-input" onchange="handleEventFrameUpload(event)" />
+          </div>
         </div>
-        <button class="btn-solid" onclick="saveNewEventCode()">Simpan &amp; Aktifkan Kode Event ke Cloud</button>
-        <div id="activeEventsList" style="margin-top:16px; font-size:12.5px;"></div>
+
+        <div style="margin-bottom:14px;">
+          <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Logo Acara / Panitia (Opsional, jika tidak memakai frame PNG penuh)</label>
+          <input type="file" id="newEventLogoInput" accept="image/*" class="clean-input" onchange="handleEventLogoUpload(event)" />
+        </div>
+
+        <button class="btn-solid" onclick="saveNewEventCode()">Simpan &amp; Aktifkan Kode Event</button>
+
+        <div style="border-top:1px solid var(--glass-border); margin-top:18px; padding-top:14px;">
+          <h4 style="font-size:13.5px; margin-bottom:8px;">Daftar Kode Event Terdaftar</h4>
+          <div id="activeEventsList" style="font-size:12.5px;"></div>
+        </div>
       </div>
 
+      <!-- TAB 3: KEAMANAN -->
       <div id="ownerTab-security" style="display:none;">
         <div class="grid-2" style="margin-bottom:14px;">
           <div>
@@ -885,43 +956,27 @@
         <button class="btn-solid" onclick="saveSecuritySettings()">Simpan Pengaturan Keamanan</button>
       </div>
     </div>
-<!-- SEO Content & FAQ Section (Menyatu dengan Tema Gelap Estetik) -->
-<section id="seo-guide-faq" style="max-width: 880px; margin: 48px auto 24px; padding: 28px 22px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; backdrop-filter: blur(12px); color: #e2e8f0; font-family: 'Poppins', 'Inter', sans-serif; line-height: 1.7;">
-  <h1 style="font-size: 1.35rem; font-weight: 700; color: #ffffff; margin-bottom: 10px;">
-    Hnnyabooth Online — Photobooth Online Gratis &amp; Studio Foto LDR
-  </h1>
-  <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 22px;">
-    <strong>Hnnyabooth Online</strong> (HNYA Booth) adalah web <em>photobooth online gratis</em> berbasis browser yang dirancang untuk mengambil strip foto estetik maupun foto bareng pasangan jarak jauh lewat fitur <strong>LDR Live Booth</strong> secara real-time. Tanpa perlu mengunduh aplikasi tambahan, kamu bisa langsung memilih berbagai frame lucu, mengambil 3 hingga 4 pose terbaik, dan mengunduh hasil foto strip HD maupun GIF secara instan.
-  </p>
 
-  <h2 style="font-size: 1.05rem; font-weight: 600; color: #f8fafc; margin-bottom: 12px;">
-    Cara Menggunakan Web Photobooth Hnnyabooth Online
-  </h2>
-  <ol style="font-size: 0.88rem; color: #cbd5e1; padding-left: 20px; margin-bottom: 24px;">
-    <li style="margin-bottom: 6px;">Pilih mode <strong>Solo / Reguler Gratis</strong> atau buat ruang <strong>LDR Booth</strong> untuk foto berdua lintas kota.</li>
-    <li style="margin-bottom: 6px;">Tentukan koleksi frame photobooth aesthetic favoritmu (tersedia frame gratis maupun frame premium).</li>
-    <li style="margin-bottom: 6px;">Izinkan akses kamera browser, atur timer hitungan mundur, dan ambil beberapa pose terbaikmu.</li>
-    <li>Simpan dan unduh hasil strip foto kualitas tinggi atau animasi GIF langsung ke galeri HP maupun laptop.</li>
-  </ol>
+    <!-- SEO Content & FAQ Section -->
+    <section id="seo-guide-faq" style="max-width: 880px; margin: 48px auto 24px; padding: 28px 22px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; backdrop-filter: blur(12px); color: #e2e8f0; font-family: 'Poppins', 'Inter', sans-serif; line-height: 1.7;">
+      <h1 style="font-size: 1.35rem; font-weight: 700; color: #ffffff; margin-bottom: 10px;">
+        Hnnyabooth Online — Photobooth Online Gratis &amp; Studio Foto LDR
+      </h1>
+      <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 22px;">
+        <strong>Hnnyabooth Online</strong> (HNYA Booth) adalah web <em>photobooth online gratis</em> berbasis browser yang dirancang untuk mengambil strip foto estetik maupun foto bareng pasangan jarak jauh lewat fitur <strong>LDR Live Booth</strong> secara real-time.
+      </p>
 
-  <h2 style="font-size: 1.05rem; font-weight: 600; color: #f8fafc; margin-bottom: 12px;">
-    Pertanyaan Umum (FAQ) seputar Photobooth Online
-  </h2>
-  <div style="display: grid; gap: 10px; font-size: 0.88rem;">
-    <details style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 12px 16px;">
-      <summary style="font-weight: 600; color: #ffffff; cursor: pointer;">Apakah Hnnyabooth Online bisa dipakai gratis?</summary>
-      <p style="margin-top: 8px; color: #94a3b8;">Ya, sesi photobooth reguler tersedia gratis tanpa batas dengan kualitas unduhan HD. Tersedia juga pilihan frame eksklusif berbayar mulai Rp 4.000 dengan sistem pembayaran instan.</p>
-    </details>
-    <details style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 12px 16px;">
-      <summary style="font-weight: 600; color: #ffffff; cursor: pointer;">Bagaimana cara kerja fitur Photobooth LDR jarak jauh?</summary>
-      <p style="margin-top: 8px; color: #94a3b8;">Cukup buat kode ruang (room) di Hnnyabooth Online lalu bagikan tautannya ke pasangan atau temanmu. Keduanya bisa berpose bersamaan dari perangkat masing-masing dan hasilnya otomatis menyatu dalam satu frame strip.</p>
-    </details>
-    <details style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 12px 16px;">
-      <summary style="font-weight: 600; color: #ffffff; cursor: pointer;">Apakah hasil foto saya aman dan tersimpan di server?</summary>
-      <p style="margin-top: 8px; color: #94a3b8;">Proses penyusunan frame dan hasil strip foto diproses langsung di browser perangkatmu sehingga privasi foto tetap terjaga dan bisa langsung diunduh ke perangkat.</p>
-    </details>
-  </div>
-</section>
+      <h2 style="font-size: 1.05rem; font-weight: 600; color: #f8fafc; margin-bottom: 12px;">
+        Cara Menggunakan Web Photobooth Hnnyabooth Online
+      </h2>
+      <ol style="font-size: 0.88rem; color: #cbd5e1; padding-left: 20px; margin-bottom: 24px;">
+        <li style="margin-bottom: 6px;">Pilih mode <strong>Solo / Reguler Gratis</strong> atau buat ruang <strong>LDR Booth</strong> untuk foto berdua lintas kota.</li>
+        <li style="margin-bottom: 6px;">Tentukan koleksi frame photobooth aesthetic favoritmu (tersedia frame gratis maupun frame khusus event).</li>
+        <li style="margin-bottom: 6px;">Izinkan akses kamera browser, atur timer hitungan mundur, dan ambil beberapa pose terbaikmu.</li>
+        <li>Simpan dan unduh hasil strip foto kualitas tinggi langsung ke galeri HP maupun laptop.</li>
+      </ol>
+    </section>
+
     <footer>
       <div>HNYA Booth &bull; Online Photobooth &amp; LDR Studio</div>
       <div>
@@ -965,6 +1020,7 @@
     let isLdrRoomJoined = false;
     let currentRoomCode = '';
     let isEventUnlocked = false;
+    let activeEventCode = '';
     let currentFilter = 'none';
     let currentTheme = 'white';
     let customFrameOverlayUrl = '';
@@ -974,6 +1030,7 @@
     let brandLogoDataUrl = '/favicon-hnya-booth.png';
     let pendingCustomFrameUrl = '';
     let pendingEventLogoUrl = '';
+    let pendingEventFrameUrl = '';
     let activeEventData = null;
     let midtransSnapLoaded = false;
 
@@ -998,9 +1055,33 @@
       globalFreePromo: false,
       customFrames: [],
       events: {
-        'WISUDA-UIN26': { title: 'Wisuda UIN Walisongo 2026', logo: '' }
+        'WISUDA-UIN26': {
+          title: 'Wisuda UIN Walisongo 2026',
+          logo: '',
+          frameUrl: '',
+          durationHours: 0,
+          createdAt: Date.now(),
+          expiresAt: null
+        }
       }
     };
+
+    function isEventExpired(ev) {
+      if (!ev) return true;
+      if (!ev.expiresAt || Number(ev.expiresAt) === 0) return false;
+      return Date.now() > Number(ev.expiresAt);
+    }
+
+    function formatRemainingTime(ev) {
+      if (!ev || !ev.expiresAt || Number(ev.expiresAt) === 0) return 'Tanpa batas waktu';
+      const diff = Number(ev.expiresAt) - Date.now();
+      if (diff <= 0) return 'Kedaluwarsa';
+      const mins = Math.ceil(diff / 60000);
+      if (mins < 60) return `Sisa ${mins} menit`;
+      const hrs = Math.floor(mins / 60);
+      const remMins = mins % 60;
+      return remMins > 0 ? `Sisa ${hrs} jam ${remMins} mnt` : `Sisa ${hrs} jam`;
+    }
 
     async function initMidtransSnapScript() {
       try {
@@ -1025,7 +1106,12 @@
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.brandName) {
-          studioConfig = { ...studioConfig, ...data };
+          studioConfig = {
+            ...studioConfig,
+            ...data,
+            customFrames: Array.isArray(data.customFrames) ? data.customFrames : [],
+            events: data.events || {}
+          };
           applyStudioConfigToUI();
         }
       } catch (e) {}
@@ -1162,7 +1248,9 @@
       const splitCam = document.getElementById('splitCamContainer');
       const singleCam = document.getElementById('localVideoSingle');
       const ldrBar = document.getElementById('ldrActiveBar');
+      const eventBar = document.getElementById('eventActiveBar');
       const eventHeader = document.getElementById('eventStripHeader');
+      const frameLabel = document.getElementById('frameSectionLabel');
 
       owner.style.display = 'none';
       hero.style.display = 'block';
@@ -1170,6 +1258,7 @@
       ldrGate.style.display = 'none';
       eventGate.style.display = 'none';
       ldrBar.style.display = 'none';
+      eventBar.style.display = 'none';
       eventHeader.style.display = 'none';
       splitCam.style.display = 'none';
       singleCam.style.display = 'block';
@@ -1179,11 +1268,16 @@
         document.getElementById('activeModeBadge').textContent = 'Gratis';
         document.getElementById('heroTitle').textContent = 'Abadikan momen kapan saja, langsung dari layar.';
         document.getElementById('heroDesc').textContent = 'Sesi reguler gratis tanpa batas. Ambil 3 pose favoritmu dan unduh hasil strip kualitas HD secara instan.';
+        frameLabel.textContent = 'Koleksi Frame Reguler & LDR:';
         studio.style.display = 'grid';
+        renderFramePills();
+        if (customFrameOverlayUrl) applyTheme('white');
       } else if (section === 'ldr') {
         document.getElementById('activeModeBadge').textContent = 'LDR Booth';
         document.getElementById('heroTitle').textContent = 'Foto bareng pasangan meski beda kota.';
         document.getElementById('heroDesc').textContent = 'Kamera tampil bersebelahan secara langsung dengan hitung mundur serentak.';
+        frameLabel.textContent = 'Koleksi Frame Reguler & LDR:';
+        renderFramePills();
         if (!isLdrRoomJoined || !currentRoomCode) {
           gate.style.display = 'block';
           ldrGate.style.display = 'block';
@@ -1200,20 +1294,54 @@
         document.getElementById('activeModeBadge').textContent = 'Event';
         document.getElementById('heroTitle').textContent = 'Booth khusus acara & organisasi.';
         document.getElementById('heroDesc').textContent = 'Masukkan kode akses acara untuk membuka frame resmi dan mengunduh hasil foto secara privat.';
+        frameLabel.textContent = 'Frame Khusus Acara:';
+
+        if (isEventUnlocked && activeEventData && isEventExpired(activeEventData)) {
+          isEventUnlocked = false;
+          activeEventData = null;
+          activeEventCode = '';
+          showToast('Masa aktif kode event telah berakhir.');
+        }
+
         if (!isEventUnlocked) {
           gate.style.display = 'block';
           eventGate.style.display = 'block';
           studio.style.display = 'none';
         } else {
           studio.style.display = 'grid';
-          eventHeader.style.display = 'flex';
+          eventBar.style.display = 'block';
+          document.getElementById('activeEventCodeBadge').textContent = activeEventCode;
+          document.getElementById('activeEventExpiryText').textContent = `(${formatRemainingTime(activeEventData)})`;
+          renderFramePills();
+
+          // Jika event punya frame PNG custom, otomatis aktifkan & sembunyikan header teks default agar tidak double
+          if (activeEventData && activeEventData.frameUrl) {
+            eventHeader.style.display = 'none';
+            document.getElementById('stripFooterBox').style.display = 'none';
+            applyDirectFrameUrl(activeEventData.frameUrl);
+          } else {
+            eventHeader.style.display = 'flex';
+            document.getElementById('stripFooterBox').style.display = 'flex';
+            applyTheme('white');
+          }
         }
       } else if (section === 'owner') {
         hero.style.display = 'none';
         studio.style.display = 'none';
         owner.style.display = 'block';
         document.getElementById('activeModeBadge').textContent = 'Pengelola';
+        renderEventList();
       }
+    }
+
+    function exitEventSession() {
+      isEventUnlocked = false;
+      activeEventData = null;
+      activeEventCode = '';
+      customFrameOverlayUrl = '';
+      document.getElementById('customFrameOverlayImg').style.display = 'none';
+      document.getElementById('stripFooterBox').style.display = 'flex';
+      selectSection('event');
     }
 
     async function handleCreateLdrRoom() {
@@ -1250,7 +1378,6 @@
           return;
         }
 
-        // Jika Snap.js aktif, buka popup pembayaran langsung di halaman
         if (window.snap && data.snapToken) {
           closeModal('qrisModal');
           window.snap.pay(data.snapToken, {
@@ -1303,7 +1430,7 @@
         if (data.valid) {
           enterLdrRoom(code, false);
         } else {
-          showToast('Kode room tidak ditemukan atau belum aktif.');
+          showToast(data.expired ? 'Masa aktif room LDR sudah berakhir.' : 'Kode room tidak ditemukan atau belum aktif.');
         }
       } catch (e) {
         showToast('Gagal memeriksa kode room ke server.');
@@ -1333,21 +1460,12 @@
     const pendingIceCandidates = [];
 
     function stopRelayTimers() {
-      if (relaySendTimer) {
-        clearInterval(relaySendTimer);
-        relaySendTimer = null;
-      }
-      if (relayPollTimer) {
-        clearInterval(relayPollTimer);
-        relayPollTimer = null;
-      }
+      if (relaySendTimer) { clearInterval(relaySendTimer); relaySendTimer = null; }
+      if (relayPollTimer) { clearInterval(relayPollTimer); relayPollTimer = null; }
     }
 
     function stopLdrConnection() {
-      if (signalPollTimer) {
-        clearInterval(signalPollTimer);
-        signalPollTimer = null;
-      }
+      if (signalPollTimer) { clearInterval(signalPollTimer); signalPollTimer = null; }
       stopRelayTimers();
       webrtcConnected = false;
       if (peerConn) {
@@ -1368,15 +1486,12 @@
       if (!peerConn || !peerConn.remoteDescription) return;
       while (pendingIceCandidates.length > 0) {
         const cand = pendingIceCandidates.shift();
-        try {
-          await peerConn.addIceCandidate(new RTCIceCandidate(cand));
-        } catch (e) {}
+        try { await peerConn.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
       }
     }
 
     function startFallbackFrameRelay(roomCode, role, remoteRole) {
       stopRelayTimers();
-
       const frameCanvas = document.createElement('canvas');
       frameCanvas.width = 240;
       frameCanvas.height = 180;
@@ -1444,16 +1559,8 @@
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
-          {
-            urls: 'turn:openrelay.metered.ca:80',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          },
-          {
-            urls: 'turn:openrelay.metered.ca:443',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          }
+          { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+          { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }
         ]
       });
 
@@ -1576,49 +1683,107 @@
       } catch (e) {}
     }
 
+    // =========================================================
+    // REDEEM KODE EVENT (DENGAN CEK MASA AKTIF & FRAME KHUSUS)
+    // =========================================================
     async function redeemEventCode() {
       await loadStudioConfigFromCloud();
       const code = document.getElementById('eventCodeInput').value.trim().toUpperCase();
-      const found = studioConfig.events[code];
-      if (!found) {
-        showToast('Kode acara tidak valid.');
+      if (!code) {
+        showToast('Masukkan kode acara terlebih dahulu.');
         return;
       }
-      isEventUnlocked = true;
-      activeEventData = found;
-      document.getElementById('eventStripTitleText').textContent = found.title;
+
+      // Cek ke server dulu agar validasi waktu server-side juga berjalan
+      try {
+        const res = await fetch('/api/event/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        });
+        const data = await res.json();
+        if (!data.valid) {
+          showToast(data.message || 'Kode acara tidak valid atau sudah kedaluwarsa.');
+          return;
+        }
+        isEventUnlocked = true;
+        activeEventCode = code;
+        activeEventData = data.event;
+      } catch (e) {
+        const found = (studioConfig.events || {})[code];
+        if (!found) {
+          showToast('Kode acara tidak valid.');
+          return;
+        }
+        if (isEventExpired(found)) {
+          showToast('Masa aktif kode acara sudah berakhir.');
+          return;
+        }
+        isEventUnlocked = true;
+        activeEventCode = code;
+        activeEventData = found;
+      }
+
+      document.getElementById('eventStripTitleText').textContent = activeEventData.title;
       const logoImg = document.getElementById('eventStripLogoImg');
-      if (found.logo) {
-        logoImg.src = found.logo;
+      if (activeEventData.logo) {
+        logoImg.src = activeEventData.logo;
         logoImg.style.display = 'block';
       } else {
         logoImg.style.display = 'none';
       }
+
       selectSection('event');
-      showToast(`Selamat datang di ${found.title}`);
+      showToast(`Selamat datang di ${activeEventData.title}`);
     }
 
+    // =========================================================
+    // RENDER PILLS FRAME (TERPISAH: REGULER/LDR VS EVENT)
+    // =========================================================
     function renderFramePills() {
       const container = document.getElementById('themePills');
-      const basePills = BUILTIN_THEMES.map(t => `
-        <span class="chip ${currentTheme === t.id && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('${t.id}', this)">
-          <span class="chip-dot" style="background:${t.dot};"></span>${t.name}
-        </span>
-      `).join('');
 
-      const customPills = (studioConfig.customFrames || []).map((f, i) => `
-        <span class="chip ${customFrameOverlayUrl === f.url ? 'active' : ''}" onclick="applyCustomOverlay(${i}, this)">✦ ${f.name}</span>
-      `).join('');
+      // Jika sedang di Mode Event: Tampilkan HANYA frame khusus event tersebut + tema warna polos
+      if (currentSection === 'event') {
+        let html = '';
+        if (activeEventData && activeEventData.frameUrl) {
+          html += `<span class="chip ${customFrameOverlayUrl === activeEventData.frameUrl ? 'active' : ''}" onclick="applyDirectFrameUrl('${activeEventData.frameUrl}', this)">★ Frame Resmi: ${activeEventData.title}</span>`;
+        }
+        html += BUILTIN_THEMES.map(t => `
+          <span class="chip ${currentTheme === t.id && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('${t.id}', this)">
+            <span class="chip-dot" style="background:${t.dot};"></span>${t.name}
+          </span>
+        `).join('');
+        container.innerHTML = html;
+      } else {
+        // Mode Gratis & LDR: Tampilkan tema bawaan + HANYA customFrames ber-scope 'regular'
+        const basePills = BUILTIN_THEMES.map(t => `
+          <span class="chip ${currentTheme === t.id && !customFrameOverlayUrl ? 'active' : ''}" onclick="applyTheme('${t.id}', this)">
+            <span class="chip-dot" style="background:${t.dot};"></span>${t.name}
+          </span>
+        `).join('');
 
-      container.innerHTML = basePills + customPills;
+        const regularCustomFrames = (studioConfig.customFrames || []).filter(f => !f.scope || f.scope === 'regular');
+        const customPills = regularCustomFrames.map((f, i) => `
+          <span class="chip ${customFrameOverlayUrl === f.url ? 'active' : ''}" onclick="applyRegularOverlay(${i}, this)">✦ ${f.name}</span>
+        `).join('');
 
+        container.innerHTML = basePills + customPills;
+      }
+
+      // Daftar frame umum di Panel Pengelola (Tab 1)
       const listBox = document.getElementById('cloudFramesList');
-      listBox.innerHTML = (studioConfig.customFrames || []).map((f, i) => `
-        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
-          <span>${f.name}</span>
-          <button class="btn-subtle" style="padding:2px 8px; font-size:11px;" onclick="removeCustomFrame(${i})">Hapus</button>
-        </div>
-      `).join('');
+      if (listBox) {
+        const regularList = (studioConfig.customFrames || []).filter(f => !f.scope || f.scope === 'regular');
+        listBox.innerHTML = regularList.length
+          ? regularList.map((f, i) => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
+                <div><strong>${f.name}</strong> <span class="badge-tag" style="margin-left:6px;">Umum / LDR</span></div>
+                <button class="btn-danger" onclick="removeCustomFrame(${i})">Hapus</button>
+              </div>
+            `).join('')
+          : '<div style="opacity:0.7;">Belum ada frame umum kustom.</div>';
+      }
     }
 
     function applyFilter(css, el) {
@@ -1637,6 +1802,12 @@
       const card = document.getElementById('stripPreviewCard');
       card.className = 'strip-card theme-' + theme;
 
+      // Kembalikan footer & header event jika pakai tema warna biasa
+      document.getElementById('stripFooterBox').style.display = 'flex';
+      if (currentSection === 'event' && activeEventData) {
+        document.getElementById('eventStripHeader').style.display = 'flex';
+      }
+
       const themeMeta = BUILTIN_THEMES.find(t => t.id === theme);
       const decoEl = document.getElementById('stripDecoBadge');
       if (themeMeta && themeMeta.deco) {
@@ -1650,16 +1821,25 @@
       if (el) el.classList.add('active');
     }
 
-    function applyCustomOverlay(index, el) {
-      const frame = studioConfig.customFrames[index];
-      if (!frame) return;
-      customFrameOverlayUrl = frame.url;
+    function applyDirectFrameUrl(url, el) {
+      if (!url) return;
+      customFrameOverlayUrl = url;
       const overlay = document.getElementById('customFrameOverlayImg');
-      overlay.src = frame.url;
+      overlay.src = url;
       overlay.style.display = 'block';
       document.getElementById('stripDecoBadge').style.display = 'none';
+      // Sembunyikan header teks event & footer default saat frame PNG penuh dipakai agar tidak double
+      document.getElementById('eventStripHeader').style.display = 'none';
+      document.getElementById('stripFooterBox').style.display = 'none';
       document.querySelectorAll('#themePills .chip').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
+      if (el) el.classList.add('active');
+    }
+
+    function applyRegularOverlay(index, el) {
+      const regularFrames = (studioConfig.customFrames || []).filter(f => !f.scope || f.scope === 'regular');
+      const frame = regularFrames[index];
+      if (!frame) return;
+      applyDirectFrameUrl(frame.url, el);
     }
 
     function handleCustomFrameFile(e) {
@@ -1668,7 +1848,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         pendingCustomFrameUrl = reader.result;
-        showToast('File frame siap ditayangkan.');
+        showToast('File frame umum siap ditayangkan.');
       };
       reader.readAsDataURL(file);
     }
@@ -1679,14 +1859,24 @@
         showToast('Isi nama frame dan pilih file PNG terlebih dahulu.');
         return;
       }
-      studioConfig.customFrames.push({ name, url: pendingCustomFrameUrl });
+      studioConfig.customFrames.push({
+        name,
+        url: pendingCustomFrameUrl,
+        scope: 'regular',
+        createdAt: Date.now()
+      });
       pendingCustomFrameUrl = '';
       document.getElementById('newCustomFrameName').value = '';
+      const fileInput = document.getElementById('newCustomFrameFileInput');
+      if (fileInput) fileInput.value = '';
       await syncStudioConfigToCloud();
     }
 
     async function removeCustomFrame(idx) {
-      studioConfig.customFrames.splice(idx, 1);
+      const regularFrames = (studioConfig.customFrames || []).filter(f => !f.scope || f.scope === 'regular');
+      const target = regularFrames[idx];
+      if (!target) return;
+      studioConfig.customFrames = studioConfig.customFrames.filter(f => f !== target);
       await syncStudioConfigToCloud();
     }
 
@@ -1845,13 +2035,13 @@
       ctx.fillStyle = pal.bg;
       ctx.fillRect(0, 0, out.width, out.height);
 
-      if (pal.border) {
+      if (!customFrameOverlayUrl && pal.border) {
         ctx.strokeStyle = pal.border;
         ctx.lineWidth = 10;
         ctx.strokeRect(5, 5, out.width - 10, out.height - 10);
       }
 
-      if (currentTheme === 'film') {
+      if (!customFrameOverlayUrl && currentTheme === 'film') {
         ctx.fillStyle = '#080a0f';
         for (let y = 18; y < out.height - 18; y += 34) {
           ctx.beginPath();
@@ -1864,21 +2054,24 @@
       const themeMeta = BUILTIN_THEMES.find(t => t.id === currentTheme);
       let offsetY = 28;
 
-      if (currentSection === 'event' && activeEventData) {
-        ctx.fillStyle = pal.fg;
-        ctx.font = 'bold 17px Inter, sans-serif';
-        ctx.fillText(activeEventData.title, 28, 48);
-        offsetY = 72;
-      } else if (themeMeta && themeMeta.deco) {
-        ctx.fillStyle = pal.fg;
-        ctx.font = 'bold 15px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(themeMeta.deco, out.width / 2, 46);
-        ctx.textAlign = 'left';
-        offsetY = 68;
+      // Hanya tulis header teks kalau TIDAK memakai customFrameOverlayUrl (supaya tulisan di frame PNG tidak ketimpa/double)
+      if (!customFrameOverlayUrl) {
+        if (currentSection === 'event' && activeEventData) {
+          ctx.fillStyle = pal.fg;
+          ctx.font = 'bold 17px Inter, sans-serif';
+          ctx.fillText(activeEventData.title, 28, 48);
+          offsetY = 72;
+        } else if (themeMeta && themeMeta.deco) {
+          ctx.fillStyle = pal.fg;
+          ctx.font = 'bold 15px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(themeMeta.deco, out.width / 2, 46);
+          ctx.textAlign = 'left';
+          offsetY = 68;
+        }
       }
 
-      const sidePad = currentTheme === 'film' ? 30 : 24;
+      const sidePad = (!customFrameOverlayUrl && currentTheme === 'film') ? 30 : 24;
       const slotW = out.width - sidePad * 2;
       const slotH = Math.round(slotW * 0.75);
 
@@ -1890,17 +2083,7 @@
           drawCoverProp(ctx, img, sidePad, yPos, slotW, slotH, false);
           done++;
           if (done === 3) {
-            const finishDownload = () => {
-              ctx.fillStyle = pal.fg;
-              ctx.font = 'bold 15px Inter, sans-serif';
-              const brandTxt = document.getElementById('stripBrandLabel').textContent;
-              ctx.fillText(brandTxt, sidePad, out.height - 26);
-
-              ctx.font = '500 13px Poppins, sans-serif';
-              ctx.textAlign = 'right';
-              ctx.fillText(document.getElementById('stripDateLabel').textContent, out.width - sidePad, out.height - 26);
-              ctx.textAlign = 'left';
-
+            const triggerDownload = () => {
               const a = document.createElement('a');
               a.download = `hnyabooth-${Date.now()}.png`;
               a.href = out.toDataURL('image/png');
@@ -1911,11 +2094,20 @@
               const ov = new Image();
               ov.onload = () => {
                 ctx.drawImage(ov, 0, 0, out.width, out.height);
-                finishDownload();
+                triggerDownload();
               };
               ov.src = customFrameOverlayUrl;
             } else {
-              finishDownload();
+              ctx.fillStyle = pal.fg;
+              ctx.font = 'bold 15px Inter, sans-serif';
+              const brandTxt = document.getElementById('stripBrandLabel').textContent;
+              ctx.fillText(brandTxt, sidePad, out.height - 26);
+
+              ctx.font = '500 13px Poppins, sans-serif';
+              ctx.textAlign = 'right';
+              ctx.fillText(document.getElementById('stripDateLabel').textContent, out.width - sidePad, out.height - 26);
+              ctx.textAlign = 'left';
+              triggerDownload();
             }
           }
         };
@@ -1983,6 +2175,17 @@
       reader.readAsDataURL(file);
     }
 
+    function handleEventFrameUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingEventFrameUrl = reader.result;
+        showToast('Frame khusus event siap disimpan.');
+      };
+      reader.readAsDataURL(file);
+    }
+
     function handleEventLogoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1997,20 +2200,76 @@
     async function saveNewEventCode() {
       const code = document.getElementById('newEventCode').value.trim().toUpperCase();
       const title = document.getElementById('newEventTitle').value.trim();
+      const durationHours = Number(document.getElementById('newEventDurationHours').value || 0);
+
       if (!code || !title) {
         showToast('Isi kode dan judul acara terlebih dahulu.');
         return;
       }
-      studioConfig.events[code] = { title, logo: pendingEventLogoUrl };
+
+      const now = Date.now();
+      const expiresAt = durationHours > 0 ? now + durationHours * 3600 * 1000 : null;
+
+      studioConfig.events[code] = {
+        title,
+        logo: pendingEventLogoUrl,
+        frameUrl: pendingEventFrameUrl,
+        durationHours,
+        createdAt: now,
+        expiresAt
+      };
+
       pendingEventLogoUrl = '';
+      pendingEventFrameUrl = '';
+      document.getElementById('newEventCode').value = '';
+      document.getElementById('newEventTitle').value = '';
+      const fInput = document.getElementById('newEventFrameInput');
+      const lInput = document.getElementById('newEventLogoInput');
+      if (fInput) fInput.value = '';
+      if (lInput) lInput.value = '';
+
       await syncStudioConfigToCloud();
+      showToast(`Kode event ${code} aktif (${durationHours > 0 ? durationHours + ' jam' : 'tanpa batas'}).`);
+    }
+
+    async function deleteEventCode(code) {
+      if (!studioConfig.events || !studioConfig.events[code]) return;
+      delete studioConfig.events[code];
+      if (activeEventCode === code) {
+        isEventUnlocked = false;
+        activeEventCode = '';
+        activeEventData = null;
+      }
+      await syncStudioConfigToCloud();
+      showToast(`Kode event ${code} berhasil dihapus.`);
     }
 
     function renderEventList() {
       const box = document.getElementById('activeEventsList');
-      box.innerHTML = Object.entries(studioConfig.events || {})
-        .map(([k, v]) => `<div style="padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08);"><strong>${k}</strong> &mdash; ${v.title}</div>`)
-        .join('');
+      if (!box) return;
+      const entries = Object.entries(studioConfig.events || {});
+      if (!entries.length) {
+        box.innerHTML = '<div style="color:var(--text-muted);">Belum ada kode event aktif.</div>';
+        return;
+      }
+
+      box.innerHTML = entries.map(([k, v]) => {
+        const expired = isEventExpired(v);
+        const statusText = formatRemainingTime(v);
+        const hasCustomFrame = Boolean(v.frameUrl);
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div>
+              <strong>${k}</strong> &mdash; ${v.title}
+              <div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="badge-tag ${expired ? 'badge-expired' : ''}">${statusText}</span>
+                ${hasCustomFrame ? '<span class="badge-tag">Frame PNG Khusus</span>' : '<span class="badge-tag" style="opacity:0.7;">Tanpa Frame Custom</span>'}
+              </div>
+            </div>
+            <button class="btn-danger" onclick="deleteEventCode('${k}')">Hapus Kode</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function downloadTransparentTemplate(w, h, count, filename) {
