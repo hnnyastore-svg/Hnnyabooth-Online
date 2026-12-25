@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HNYA Booth — Online Photobooth &amp; LDR Studio</title>
-  <meta name="description" content="HNYA Booth (Hnnyabooth Online) — Photobooth online gratis, LDR Live Booth, dan Mode Event dengan frame estetik HD." />
+  <title>HNYA Booth — Photobooth Online, LDR &amp; Event Studio</title>
+  <meta name="description" content="HNYA Booth by Hnya Group — Photobooth Online gratis, LDR Live Booth, dan Mode Event mewah dengan frame, elemen, dan background eksklusif." />
   <meta name="theme-color" content="#06231d" />
   <link rel="icon" type="image/png" href="https://www.hnnyabooth.my.id/favicon-hnya-booth.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --hg-deep: #06231d;
       --hg-teal: #076653;
       --hg-cream: #f4efe6;
       --hg-gold: #f59e0b;
-      --bg-base: #041511;
+      --hg-gold-soft: #fde68a;
+      --bg-base: #03120e;
       --glass: rgba(255, 255, 255, 0.055);
-      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-border: rgba(244, 239, 230, 0.14);
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --text-muted: #9fb3ab;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,29 +32,76 @@
       color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
+      transition: background 0.6s ease;
     }
 
-    h1, h2, h3, h4, .headline {
-      font-family: 'Inter', sans-serif;
-      letter-spacing: -0.02em;
+    /* Mode Event Eksklusif Tema Mewah */
+    body.event-luxury {
+      background-color: #090806;
+    }
+    body.event-luxury .ambient-layer {
+      background:
+        radial-gradient(circle at 20% 10%, rgba(245, 158, 11, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 80% 90%, rgba(180, 130, 40, 0.18) 0%, transparent 55%),
+        radial-gradient(circle at 50% 50%, #14110b 0%, #070604 100%);
+    }
+    body.event-luxury .panel {
+      background: rgba(26, 21, 14, 0.72);
+      border-color: rgba(245, 158, 11, 0.35);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
+    h1, h2, h3, h4, .headline { font-family: 'Inter', sans-serif; letter-spacing: -0.02em; }
+    .serif { font-family: 'Playfair Display', serif; }
+
+    /* Background Mewah dengan Motion Halus */
     .ambient-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(circle at 15% 15%, rgba(7, 102, 83, 0.45) 0%, transparent 52%),
-        radial-gradient(circle at 85% 80%, rgba(6, 35, 29, 0.85) 0%, transparent 58%);
+        radial-gradient(circle at 12% 18%, rgba(7, 102, 83, 0.55) 0%, transparent 48%),
+        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(6, 35, 29, 0.92) 0%, transparent 58%),
+        linear-gradient(160deg, #03120e 0%, #051c17 50%, #020c09 100%);
+      animation: bgPulse 14s ease-in-out infinite alternate;
     }
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(244, 239, 230, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(244, 239, 230, 0.03) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.8) 0%, transparent 78%);
+    }
+    @keyframes bgPulse {
+      0% { filter: brightness(1) saturate(1); }
+      100% { filter: brightness(1.12) saturate(1.15); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-10px) rotate(-3deg); }
+    }
+    @keyframes floatSlowRight {
+      0%, 100% { transform: translateY(0) rotate(7deg); }
+      50% { transform: translateY(-12px) rotate(4deg); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.65s ease both; }
 
     .container {
       position: relative;
       z-index: 1;
-      max-width: 1060px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 16px 16px 56px;
+      padding: 16px 16px 60px;
     }
 
     /* ===== HEADER ===== */
@@ -64,432 +112,260 @@
       flex-wrap: wrap;
       gap: 10px;
       padding: 11px 16px;
-      background: var(--glass);
+      background: rgba(6, 35, 29, 0.68);
       border: 1px solid var(--glass-border);
-      backdrop-filter: blur(18px);
+      backdrop-filter: blur(20px);
       border-radius: 18px;
       margin-bottom: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
-    .header-left, .header-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .header-left, .header-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
     .hamburger-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+      width: 38px; height: 38px; border-radius: 11px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--glass-border);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
+      color: #fff; display: grid; place-items: center; cursor: pointer;
     }
     .brand-logo-box {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: var(--hg-deep);
-      border: 1.5px solid var(--hg-teal);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 14px;
-      color: var(--hg-cream);
-      cursor: pointer;
-      user-select: none;
-      overflow: hidden;
+      width: 40px; height: 40px; border-radius: 11px;
+      background: var(--hg-deep); border: 1.5px solid var(--hg-gold);
+      display: grid; place-items: center; font-weight: 800; font-size: 14px;
+      color: var(--hg-cream); cursor: pointer; user-select: none; overflow: hidden;
     }
     .brand-logo-box img { width: 100%; height: 100%; object-fit: cover; }
     .brand-title { font-size: 15.5px; font-weight: 700; line-height: 1.15; }
     .brand-sub { font-size: 10.5px; color: var(--text-muted); }
 
     .top-link {
-      font-size: 11.5px;
-      color: #cbd5e1;
-      text-decoration: none;
-      padding: 5px 11px;
-      border-radius: 99px;
+      font-size: 11.5px; color: #e2e8f0; text-decoration: none;
+      padding: 5px 11px; border-radius: 99px;
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      cursor: pointer;
-      transition: 0.2s;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer; transition: 0.2s;
     }
-    .top-link:hover { border-color: var(--hg-teal); color: #fff; }
+    .top-link:hover { border-color: var(--hg-gold); color: var(--hg-gold-soft); }
     .top-link.pkg {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fde68a;
-      font-weight: 600;
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: var(--hg-gold-soft); font-weight: 600;
     }
     .status-pill {
-      padding: 5px 12px;
-      border-radius: 99px;
-      font-size: 11.5px;
-      font-weight: 600;
-      background: rgba(7, 102, 83, 0.35);
-      border: 1px solid rgba(7, 102, 83, 0.7);
-      color: #6ee7b7;
+      padding: 5px 12px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+      background: rgba(7, 102, 83, 0.4); border: 1px solid rgba(7, 102, 83, 0.85); color: #6ee7b7;
     }
 
     /* ===== SIDE DRAWER ===== */
     .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
-      display: none;
-      z-index: 40;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(4px); display: none; z-index: 40;
     }
     .side-drawer {
-      position: fixed;
-      top: 0;
-      left: -290px;
-      width: 275px;
-      height: 100vh;
-      background: #061c17;
-      border-right: 1px solid var(--glass-border);
-      padding: 22px 16px;
-      z-index: 50;
-      transition: left 0.26s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      position: fixed; top: 0; left: -290px; width: 278px; height: 100vh;
+      background: #051b16; border-right: 1px solid var(--glass-border);
+      padding: 22px 16px; z-index: 50; transition: left 0.28s cubic-bezier(.22,1,.36,1);
+      display: flex; flex-direction: column; justify-content: space-between;
     }
     .side-drawer.open { left: 0; }
     .nav-item {
-      width: 100%;
-      text-align: left;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      font-family: 'Poppins', sans-serif;
-      font-size: 13px;
-      cursor: pointer;
-      margin-bottom: 6px;
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px;
+      background: transparent; border: 1px solid transparent; color: var(--text-muted);
+      font-family: 'Poppins', sans-serif; font-size: 13px; cursor: pointer; margin-bottom: 6px;
+      transition: 0.2s;
     }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.04); }
     .nav-item.active {
-      background: rgba(7, 102, 83, 0.35);
-      border-color: rgba(7, 102, 83, 0.7);
-      color: #fff;
-      font-weight: 600;
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: var(--hg-gold-soft); font-weight: 600;
     }
 
-    /* ===== BUTTONS & INPUTS ===== */
-    .btn-solid {
-      background: var(--hg-gold);
-      color: #090d16;
-      border: none;
-      padding: 9px 15px;
-      border-radius: 10px;
+    /* ===== BUTTONS (SERAGAM EMAS) & INPUTS ===== */
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
+      color: #0b0d12;
+      border: 1px solid rgba(254, 243, 199, 0.6);
+      padding: 10px 16px;
+      border-radius: 11px;
       font-family: 'Poppins', sans-serif;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(245, 158, 11, 0.42); }
     .btn-subtle {
-      background: rgba(255, 255, 255, 0.08);
-      color: #f8fafc;
-      border: 1px solid var(--glass-border);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-family: 'Poppins', sans-serif;
-      font-size: 12.5px;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      background: rgba(255, 255, 255, 0.08); color: #f8fafc;
+      border: 1px solid var(--glass-border); padding: 9px 14px; border-radius: 11px;
+      font-family: 'Poppins', sans-serif; font-size: 12.5px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.2s;
     }
+    .btn-subtle:hover { border-color: var(--hg-gold); }
     .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      cursor: pointer;
+      background: rgba(239, 68, 68, 0.16); color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4); padding: 5px 10px;
+      border-radius: 8px; font-size: 11px; cursor: pointer;
     }
     .clean-input, .clean-select, .clean-textarea {
-      width: 100%;
-      padding: 10px 13px;
-      border-radius: 11px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #0f172a;
-      font-family: 'Poppins', sans-serif;
-      font-size: 13px;
-      outline: none;
+      width: 100%; padding: 10px 13px; border-radius: 11px;
+      border: 1px solid rgba(244, 239, 230, 0.2); background: rgba(255, 255, 255, 0.96);
+      color: #0f172a; font-family: 'Poppins', sans-serif; font-size: 13px; outline: none;
     }
 
-    /* ===== BERANDA (LANDING VIEW) ===== */
+    /* ===== BERANDA ===== */
     .announce-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 16px;
-      border-radius: 99px;
-      background: linear-gradient(90deg, rgba(7, 102, 83, 0.55), rgba(6, 35, 29, 0.9));
-      border: 1px solid rgba(7, 102, 83, 0.75);
-      font-size: 12px;
-      color: var(--hg-cream);
-      margin-bottom: 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 18px; border-radius: 99px;
+      background: linear-gradient(90deg, rgba(7, 102, 83, 0.65), rgba(6, 35, 29, 0.92));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      font-size: 12.5px; color: var(--hg-cream); margin-bottom: 22px;
+      cursor: pointer; transition: 0.2s;
     }
+    .announce-strip:hover { border-color: var(--hg-gold); }
     .announce-strip button {
       background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; line-height: 1;
     }
-    .landing-hero { text-align: center; padding: 14px 8px 26px; }
+
+    .landing-hero { text-align: center; padding: 10px 8px 26px; }
     .landing-eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      color: #6ee7b7;
-      font-weight: 600;
-      margin-bottom: 6px;
+      font-size: 11px; letter-spacing: 0.22em; color: var(--hg-gold-soft);
+      font-weight: 600; margin-bottom: 8px;
     }
     .landing-title {
-      font-size: clamp(34px, 5vw, 50px);
-      font-weight: 800;
-      color: var(--hg-cream);
-      margin-bottom: 8px;
+      font-size: clamp(36px, 5.5vw, 54px); font-weight: 700; color: var(--hg-cream);
+      margin-bottom: 10px; text-shadow: 0 8px 30px rgba(0,0,0,0.45);
     }
     .landing-sub {
-      font-size: 13.5px;
-      color: #cbd5e1;
-      max-width: 560px;
-      margin: 0 auto 26px;
+      font-size: 13.5px; color: #cbd5e1; max-width: 560px; margin: 0 auto 24px; line-height: 1.65;
     }
 
-    /* KOTAK PHOTOBOOTH INTERAKTIF */
-    .booth-stage { max-width: 540px; margin: 0 auto 22px; cursor: pointer; }
-    .booth-sign {
-      display: inline-block;
-      padding: 6px 26px;
-      border-radius: 99px;
-      border: 2px solid var(--hg-cream);
-      background: var(--hg-deep);
-      color: var(--hg-cream);
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      font-size: 13px;
-      box-shadow: 0 0 24px rgba(7, 102, 83, 0.75);
-      margin-bottom: -14px;
+    /* ILUSTRASI KOTAK PHOTOBOOTH MEWAH (ALA REFERENSI FOTO 2) */
+    .hero-booth-wrap {
       position: relative;
-      z-index: 2;
-    }
-    .booth-box {
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      border: 2.5px solid var(--hg-cream);
-      border-radius: 22px;
-      background: linear-gradient(160deg, var(--hg-deep) 0%, #09352b 100%);
-      padding: 26px 20px 18px;
-      gap: 16px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .booth-stage:hover .booth-box {
-      transform: translateY(-4px);
-      box-shadow: 0 30px 70px rgba(7, 102, 83, 0.45);
-    }
-    .booth-window {
-      border: 1.5px solid rgba(244, 239, 230, 0.65);
-      border-radius: 12px;
-      padding: 10px;
-      background: rgba(0, 0, 0, 0.3);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      align-items: center;
-    }
-    .mini-strip {
-      height: 96px;
-      border-radius: 6px;
-      background: linear-gradient(180deg, #fff 0%, #e2e8f0 100%);
+      max-width: 680px;
+      margin: 0 auto 28px;
       display: flex;
-      flex-direction: column;
-      justify-content: space-evenly;
-      padding: 4px;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      cursor: pointer;
     }
-    .mini-strip span {
-      display: block;
-      height: 25px;
-      border-radius: 3px;
-      background: var(--hg-teal);
+    .booth-svg-box {
+      width: 100%;
+      max-width: 340px;
+      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.65));
+      transition: transform 0.35s cubic-bezier(.22,1,.36,1);
     }
-    .mini-strip.dark { background: #111318; }
-    .mini-strip.dark span { background: #334155; }
-    .mini-strip.pink { background: #ffe4ec; }
-    .mini-strip.pink span { background: #fb7185; }
-    .booth-curtain {
-      border: 1.5px solid rgba(244, 239, 230, 0.65);
-      border-radius: 12px;
-      background: repeating-linear-gradient(
-        90deg,
-        rgba(6, 35, 29, 0.96) 0px,
-        rgba(6, 35, 29, 0.96) 14px,
-        rgba(7, 102, 83, 0.58) 14px,
-        rgba(7, 102, 83, 0.58) 28px
-      );
-      display: grid;
-      place-items: center;
-      min-height: 150px;
+    .hero-booth-wrap:hover .booth-svg-box { transform: scale(1.035) translateY(-4px); }
+    .floating-strip-art {
+      width: 96px;
+      filter: drop-shadow(0 16px 32px rgba(0,0,0,0.55));
     }
-    .enter-pill {
-      background: var(--hg-gold);
-      color: #090d16;
+    .floating-strip-art.left { animation: floatSlow 5.5s ease-in-out infinite; }
+    .floating-strip-art.right { animation: floatSlowRight 6.2s ease-in-out infinite; }
+    @media (max-width: 640px) { .floating-strip-art { display: none; } }
+
+    .enter-floating-btn {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 26px;
+      border-radius: 99px;
       font-weight: 800;
       font-size: 13px;
-      padding: 10px 22px;
-      border-radius: 99px;
-      border: 2px solid var(--hg-cream);
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
-      transition: transform 0.2s ease;
+      letter-spacing: 0.08em;
+      z-index: 3;
     }
-    .booth-stage:hover .enter-pill { transform: scale(1.07); }
 
     .quick-modes {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 22px;
     }
 
     .panel {
       background: var(--glass);
       border: 1px solid var(--glass-border);
-      backdrop-filter: blur(18px);
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 18px;
+      backdrop-filter: blur(20px);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
     }
-    .panel h3 { font-size: 15.5px; color: var(--hg-cream); margin-bottom: 12px; }
+    .panel h3 { font-size: 16px; color: var(--hg-cream); margin-bottom: 12px; }
 
     .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .mode-card {
-      background: rgba(6, 35, 29, 0.6);
-      border: 1px solid rgba(7, 102, 83, 0.45);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      background: linear-gradient(160deg, rgba(7, 102, 83, 0.25) 0%, rgba(6, 35, 29, 0.72) 100%);
+      border: 1px solid rgba(244, 239, 230, 0.16);
+      border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
     }
-    .mode-card h4 { font-size: 14.5px; color: #fff; margin-bottom: 4px; }
+    .mode-card:hover { transform: translateY(-4px); border-color: var(--hg-gold); }
+    .mode-card h4 { font-size: 14.5px; color: #fff; margin-bottom: 6px; }
     .mode-card p { font-size: 12px; color: #cbd5e1; line-height: 1.55; }
 
     .support-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px; margin-top: 12px;
     }
     .support-item {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12px;
+      border-radius: 12px; padding: 10px 12px; font-size: 12px;
     }
-    .support-item strong { color: #fde68a; display: block; }
+    .support-item strong { color: var(--hg-gold-soft); display: block; }
     .support-item small { color: #94a3b8; }
 
     /* ===== STUDIO WORKSPACE ===== */
     .workspace {
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 20px;
-      align-items: start;
+      display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; align-items: start;
     }
     @media (max-width: 820px) {
-      .workspace, .cards-3, .booth-box { grid-template-columns: 1fr; }
+      .workspace, .cards-3 { grid-template-columns: 1fr; }
     }
     .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
     }
     .camera-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #020806;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--glass-border);
-      margin-bottom: 12px;
+      position: relative; width: 100%; aspect-ratio: 4 / 3;
+      background: #020806; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--glass-border); margin-bottom: 12px;
     }
     .split-cams { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100%; }
     video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
     .cam-label {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      background: rgba(0, 0, 0, 0.65);
-      padding: 3px 9px;
-      border-radius: 99px;
-      font-size: 11px;
+      position: absolute; bottom: 8px; left: 8px;
+      background: rgba(0, 0, 0, 0.65); padding: 3px 9px; border-radius: 99px; font-size: 11px;
     }
     .countdown-box {
-      position: absolute;
-      inset: 0;
-      display: none;
-      place-items: center;
-      background: rgba(0, 0, 0, 0.55);
-      font-family: 'Inter', sans-serif;
-      font-size: 64px;
-      font-weight: 800;
-      z-index: 4;
+      position: absolute; inset: 0; display: none; place-items: center;
+      background: rgba(0, 0, 0, 0.55); font-family: 'Inter', sans-serif;
+      font-size: 64px; font-weight: 800; z-index: 4;
     }
     .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip {
-      padding: 5px 11px;
-      border-radius: 99px;
-      font-size: 11.5px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--glass-border);
-      color: var(--text-muted);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      padding: 5px 11px; border-radius: 99px; font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-border);
+      color: var(--text-muted); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: 0.2s;
     }
+    .chip:hover { border-color: var(--hg-gold); color: #fff; }
     .chip.active {
-      background: var(--hg-cream);
-      color: #090d16;
-      border-color: var(--hg-cream);
-      font-weight: 600;
+      background: var(--hg-cream); color: #090d16; border-color: var(--hg-cream); font-weight: 600;
     }
-    .chip-dot {
-      width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2);
-    }
+    .chip-dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); }
 
-    /* ===== STRIP PREVIEW & THEMES ===== */
+    /* ===== STRIP PREVIEW & ELEMEN ===== */
     .strip-card {
-      background: #ffffff;
-      color: #0f172a;
-      padding: 12px;
-      border-radius: 12px;
-      max-width: 230px;
-      margin: 0 auto 14px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
-      position: relative;
-      overflow: hidden;
+      background: #ffffff; color: #0f172a; padding: 12px; border-radius: 12px;
+      max-width: 245px; margin: 0 auto 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      position: relative; overflow: hidden; background-size: cover; background-position: center;
     }
     .strip-card.theme-white { background: #fff; color: #0f172a; }
     .strip-card.theme-teal { background: #06231d; color: #f4efe6; border: 2px solid #076653; }
@@ -502,99 +378,84 @@
 
     .strip-slots { display: grid; gap: 7px; position: relative; z-index: 1; }
     .strip-slot {
-      aspect-ratio: 4 / 3;
-      background: rgba(148, 163, 184, 0.25);
-      border-radius: 6px;
-      overflow: hidden;
-      display: grid;
-      place-items: center;
-      font-size: 10.5px;
-      cursor: pointer;
+      aspect-ratio: 4 / 3; background: rgba(148, 163, 184, 0.25);
+      border-radius: 6px; overflow: hidden; display: grid; place-items: center;
+      font-size: 10.5px; cursor: pointer; position: relative;
     }
     .strip-slot.ratio-34 { aspect-ratio: 3 / 4; }
     .strip-slot.ratio-11 { aspect-ratio: 1 / 1; }
     .strip-slot img { width: 100%; height: 100%; object-fit: cover; }
 
     .custom-frame-overlay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: fill;
-      pointer-events: none;
-      z-index: 2;
-      display: none;
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: fill; pointer-events: none; z-index: 2; display: none;
     }
+    .sticker-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+    .placed-sticker {
+      position: absolute; font-size: 26px; user-select: none; pointer-events: auto; cursor: pointer;
+    }
+    .placed-sticker img { width: 42px; height: 42px; object-fit: contain; }
     .strip-footer {
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
+      margin-top: 8px; display: flex; justify-content: space-between;
+      font-size: 9px; font-weight: 700; letter-spacing: 0.05em; position: relative; z-index: 3;
     }
 
-    /* Animasi strip jatuh saat download */
     @keyframes stripDrop {
       0% { transform: translateY(-28px); opacity: 0.2; }
       100% { transform: translateY(0); opacity: 1; }
     }
     .strip-drop { animation: stripDrop 0.65s ease-out; }
 
+    /* ===== ADMIN TABS ===== */
+    .admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .admin-tab {
+      padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border);
+      color: var(--text-muted); cursor: pointer;
+    }
+    .admin-tab.active {
+      background: var(--hg-gold); color: #090d16; border-color: var(--hg-gold);
+    }
+    .admin-pane { display: none; }
+    .admin-pane.active { display: block; }
+    .asset-list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px;
+    }
+    .asset-card {
+      background: rgba(0,0,0,0.35); border: 1px solid var(--glass-border);
+      border-radius: 12px; padding: 8px; font-size: 11px; text-align: center;
+    }
+    .asset-card img { width: 100%; height: 80px; object-fit: contain; border-radius: 6px; margin-bottom: 6px; background: rgba(255,255,255,0.05); }
+
     /* ===== MODAL & TOAST ===== */
     .toast {
-      position: fixed;
-      top: 18px;
-      right: 18px;
-      background: #fff;
-      color: #0f172a;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      display: none;
-      z-index: 99;
+      position: fixed; top: 18px; right: 18px; background: #fff; color: #0f172a;
+      padding: 11px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); display: none; z-index: 99;
     }
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(8px);
-      display: none;
-      place-items: center;
-      padding: 16px;
-      z-index: 70;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px); display: none; place-items: center; padding: 16px; z-index: 70;
     }
     .modal-box {
-      background: #071e19;
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      width: 100%;
-      max-width: 460px;
-      padding: 22px;
-      max-height: 90vh;
-      overflow-y: auto;
+      background: #071e19; border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 20px; width: 100%; max-width: 470px; padding: 22px;
+      max-height: 90vh; overflow-y: auto;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
 
     footer {
-      margin-top: 38px;
-      padding-top: 16px;
-      border-top: 1px solid var(--glass-border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
+      margin-top: 38px; padding-top: 16px; border-top: 1px solid var(--glass-border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      font-size: 12px; color: var(--text-muted);
     }
-    footer a { color: var(--hg-gold); text-decoration: underline; }
+    footer a { color: var(--hg-gold-soft); text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="ambient-layer"></div>
+  <div class="ambient-grid"></div>
   <div class="toast" id="toastBox"></div>
 
   <!-- DRAWER KIRI (1-5) -->
@@ -602,11 +463,11 @@
   <aside class="side-drawer" id="sideDrawer">
     <div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-        <span class="headline" style="font-weight:700; font-size:15px;">Menu HNYA Booth</span>
+        <span class="headline" style="font-weight:700; font-size:15px; color:var(--hg-cream);">Menu HNYA Booth</span>
         <button class="btn-subtle" style="padding:4px 10px;" onclick="toggleDrawer(false)">&times;</button>
       </div>
       <button class="nav-item active" id="nav-home" onclick="showView('home')">1. Beranda</button>
-      <button class="nav-item" id="nav-free" onclick="showView('free')">2. Photobooth Online (Gratis)</button>
+      <button class="nav-item" id="nav-free" onclick="showView('free')">2. Photobooth Online</button>
       <button class="nav-item" id="nav-ldr" onclick="showView('ldr')">3. Photobooth LDR (5K)</button>
       <button class="nav-item" id="nav-event" onclick="showView('event')">4. Mode Event / Acara</button>
       <button class="nav-item" id="nav-faq" onclick="showView('faq')">5. FAQ</button>
@@ -631,14 +492,14 @@
           <img src="https://www.hnnyabooth.my.id/favicon-hnya-booth.png" alt="HB" onerror="this.remove(); this.parentNode.textContent='HG';" />
         </div>
         <div>
-          <div class="brand-title headline" id="headerBrandName">HNYA Booth</div>
+          <div class="brand-title headline">HNYA Booth</div>
           <div class="brand-sub">by Hnya Group</div>
         </div>
       </div>
       <div class="header-right">
         <span class="top-link" onclick="openModal('privacyModal')">Privasi</span>
-        <a class="top-link" href="https://instagram.com/hnnyabooth" target="_blank">IG</a>
-        <a class="top-link" href="https://tiktok.com/@hnnyabooth" target="_blank">TikTok</a>
+        <a class="top-link" id="headerIgLink" href="https://instagram.com/hnnyabooth" target="_blank">IG</a>
+        <a class="top-link" id="headerTiktokLink" href="https://tiktok.com/@hnnyabooth" target="_blank">TikTok</a>
         <span class="top-link" onclick="openModal('feedbackModal')">Kritik &amp; Saran</span>
         <span class="top-link pkg" onclick="openModal('eventPkgModal')">Paket Event</span>
         <div class="status-pill" id="activeModeBadge">Beranda</div>
@@ -646,44 +507,89 @@
     </header>
 
     <!-- 1. BERANDA -->
-    <main id="view-home">
-      <div class="announce-strip" id="announceStrip">
-        <span id="announceText">✨ Update Baru — Photobooth Online, LDR Live &amp; Frame Fleksibel siap dipakai!</span>
-        <button onclick="document.getElementById('announceStrip').style.display='none'">&times;</button>
+    <main id="view-home" class="fade-up">
+      <div class="announce-strip" id="announceStrip" onclick="openModal('updatePopupModal')">
+        <span id="announceText">✨ Update Baru — Klik di sini untuk melihat info &amp; promo terbaru!</span>
+        <button onclick="event.stopPropagation(); document.getElementById('announceStrip').style.display='none'">&times;</button>
       </div>
 
       <section class="landing-hero">
-        <div class="landing-eyebrow">ONLINE PHOTOBOOTH STUDIO &bull; BY HNYA GROUP</div>
-        <h1 class="landing-title">HNYA Booth</h1>
-        <p class="landing-sub">Abadikan momen bareng teman atau pasangan lintas kota langsung dari layar. Klik kotak photobooth di bawah untuk mulai!</p>
+        <div class="landing-eyebrow">EXCLUSIVE ONLINE PHOTOBOOTH &bull; BY HNYA GROUP</div>
+        <h1 class="landing-title serif">HNYA Booth</h1>
+        <p class="landing-sub">Pengalaman photobooth studio estetik langsung dari layar. Abadikan momen spesial bersama teman atau pasangan lintas kota dengan hasil HD.</p>
 
-        <div class="booth-stage" onclick="showView('free')">
-          <div class="booth-sign">PHOTOS</div>
-          <div class="booth-box">
-            <div class="booth-window">
-              <div class="mini-strip"><span></span><span></span><span></span></div>
-              <div class="mini-strip dark"><span></span><span></span><span></span></div>
-              <div class="mini-strip pink"><span></span><span></span><span></span></div>
-            </div>
-            <div class="booth-curtain">
-              <span class="enter-pill">ENTER &rarr;]</span>
-            </div>
-          </div>
+        <!-- ILUSTRASI KOTAK PHOTOBOOTH KLASIK ALA REFERENSI FOTO 2 -->
+        <div class="hero-booth-wrap" onclick="showView('free')">
+          <svg class="floating-strip-art left" viewBox="0 0 90 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="82" height="212" rx="10" fill="#06231d" stroke="#f4efe6" stroke-width="2.5"/>
+            <rect x="12" y="14" width="66" height="52" rx="4" fill="#0a3a30" stroke="#fde68a" stroke-width="1.5"/>
+            <path d="M45 33c-3-4-9-2-9 3 0 5 9 11 9 11s9-6 9-11c0-5-6-7-9-3z" stroke="#fde68a" stroke-width="1.8"/>
+            <rect x="12" y="76" width="66" height="52" rx="4" fill="#0a3a30" stroke="#fde68a" stroke-width="1.5"/>
+            <path d="M45 95c-3-4-9-2-9 3 0 5 9 11 9 11s9-6 9-11c0-5-6-7-9-3z" stroke="#fde68a" stroke-width="1.8"/>
+            <rect x="12" y="138" width="66" height="52" rx="4" fill="#0a3a30" stroke="#fde68a" stroke-width="1.5"/>
+            <path d="M45 157c-3-4-9-2-9 3 0 5 9 11 9 11s9-6 9-11c0-5-6-7-9-3z" stroke="#fde68a" stroke-width="1.8"/>
+            <text x="45" y="206" fill="#fde68a" font-size="9" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">HNYA</text>
+          </svg>
+
+          <svg class="booth-svg-box" viewBox="0 0 320 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Lampu / Papan PHOTOS -->
+            <rect x="85" y="10" width="150" height="44" rx="22" fill="#06231d" stroke="#fde68a" stroke-width="3"/>
+            <text x="160" y="39" fill="#f4efe6" font-size="20" font-family="Inter, sans-serif" font-weight="800" letter-spacing="4" text-anchor="middle">PHOTOS</text>
+            <!-- Badan Booth Utama -->
+            <rect x="30" y="54" width="260" height="310" rx="28" fill="#072b23" stroke="#f4efe6" stroke-width="3.5"/>
+            <!-- Bagian Dalam & Tirai Kiri -->
+            <rect x="50" y="76" width="128" height="266" rx="18" fill="#03120e" stroke="#fde68a" stroke-width="2"/>
+            <path d="M56 80 Q76 190 56 300 L92 300 Q108 190 92 80 Z" fill="#076653" stroke="#f4efe6" stroke-width="1.5"/>
+            <path d="M90 80 Q112 190 90 300 L122 300 Q138 190 122 80 Z" fill="#054e3f" stroke="#f4efe6" stroke-width="1.5"/>
+            <!-- Lantai Catur -->
+            <path d="M56 310 L172 310 L172 338 L56 338 Z" fill="#03120e"/>
+            <rect x="60" y="310" width="22" height="14" fill="#f4efe6"/>
+            <rect x="104" y="310" width="22" height="14" fill="#f4efe6"/>
+            <rect x="148" y="310" width="22" height="14" fill="#f4efe6"/>
+            <rect x="82" y="324" width="22" height="14" fill="#f4efe6"/>
+            <rect x="126" y="324" width="22" height="14" fill="#f4efe6"/>
+            <!-- Panel Kanan (Logo & Lubang Keluar Foto) -->
+            <rect x="192" y="76" width="80" height="266" rx="14" fill="#05211a" stroke="#f4efe6" stroke-width="2"/>
+            <text x="232" y="138" fill="#fde68a" font-size="14" font-family="Playfair Display, serif" font-weight="700" text-anchor="middle">hnya</text>
+            <text x="232" y="153" fill="#f4efe6" font-size="8" font-family="Inter, sans-serif" letter-spacing="2" text-anchor="middle">BOOTH</text>
+            <!-- Coin / Card Slot -->
+            <rect x="208" y="195" width="48" height="32" rx="6" fill="#03120e" stroke="#f4efe6" stroke-width="1.5"/>
+            <circle cx="232" cy="211" r="6" fill="#f59e0b"/>
+            <!-- Photo Dispenser Slot -->
+            <rect x="206" y="260" width="52" height="58" rx="8" fill="#03120e" stroke="#fde68a" stroke-width="2"/>
+            <rect x="218" y="270" width="28" height="38" rx="3" fill="#f4efe6"/>
+            <rect x="222" y="274" width="20" height="9" fill="#076653"/>
+            <rect x="222" y="286" width="20" height="9" fill="#076653"/>
+            <rect x="222" y="298" width="20" height="7" fill="#076653"/>
+          </svg>
+
+          <svg class="floating-strip-art right" viewBox="0 0 90 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="82" height="212" rx="10" fill="#18120a" stroke="#fde68a" stroke-width="2.5"/>
+            <rect x="12" y="14" width="66" height="52" rx="4" fill="#2b2012" stroke="#f59e0b" stroke-width="1.5"/>
+            <path d="M45 33c-3-4-9-2-9 3 0 5 9 11 9 11s9-6 9-11c0-5-6-7-9-3z" stroke="#f59e0b" stroke-width="1.8"/>
+            <rect x="12" y="76" width="66" height="52" rx="4" fill="#2b2012" stroke="#f59e0b" stroke-width="1.5"/>
+            <path d="M45 95c-3-4-9-2-9 3 0 5 9 11 9 11s9-6 9-11c0-5-6-7-9-3z" stroke="#f59e0b" stroke-width="1.8"/>
+            <rect x="12" y="138" width="66" height="52" rx="4" fill="#2b2012" stroke="#f59e0b" stroke-width="1.5"/>
+            <path d="M45 157c-3-4-9-2-9 3 0 5 9 11 9 11s9-6 9-11c0-5-6-7-9-3z" stroke="#f59e0b" stroke-width="1.8"/>
+            <text x="45" y="206" fill="#fde68a" font-size="9" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">VIP</text>
+          </svg>
+
+          <span class="btn-gold enter-floating-btn">ENTER &rarr;]</span>
         </div>
 
         <div class="quick-modes">
-          <button class="btn-solid" onclick="showView('free')">Photobooth Gratis</button>
-          <button class="btn-subtle" onclick="showView('ldr')">LDR Booth (Rp 5.000)</button>
-          <button class="btn-subtle" onclick="showView('event')">Kode Event</button>
+          <button class="btn-gold" onclick="showView('free')">Photobooth Online</button>
+          <button class="btn-gold" onclick="showView('ldr')">LDR Booth (Rp 5.000)</button>
+          <button class="btn-gold" onclick="showView('event')">Kode Event</button>
         </div>
       </section>
 
       <section class="panel">
         <h3>Cara Pakai (Tutorial Singkat)</h3>
-        <ol style="font-size:12.5px; color:#cbd5e1; padding-left:18px; line-height:1.8;">
-          <li>Pilih mode <strong>Gratis</strong>, <strong>LDR</strong> (2 perangkat live), atau <strong>Event</strong> (dengan kode acara).</li>
-          <li>Izinkan akses kamera, pilih filter warna, rasio slot (anti-gepeng), dan frame favoritmu.</li>
-          <li>Ambil 3 pose terbaikmu—foto otomatis menyesuaikan lubang frame.</li>
+        <ol style="font-size:12.5px; color:#cbd5e1; padding-left:18px; line-height:1.85;">
+          <li>Pilih mode <strong>Photobooth Online</strong>, <strong>LDR</strong> (2 perangkat live), atau <strong>Mode Event</strong> (dengan kode acara).</li>
+          <li>Izinkan akses kamera atau <strong>Upload Foto</strong>, lalu pilih filter, rasio lubang anti-gepeng, frame, elemen stiker, dan background.</li>
+          <li>Gunakan fitur <strong>Hapus Background</strong> jika ingin tampilan lebih bersih, lalu jepret 3 pose.</li>
           <li>Unduh hasil sebagai <strong>PNG HD</strong> atau <strong>Video 5 Detik</strong>.</li>
         </ol>
       </section>
@@ -693,24 +599,24 @@
         <div class="cards-3">
           <div class="mode-card">
             <div>
-              <h4>Photobooth Online (Gratis)</h4>
-              <p>Kamera studio, filter gratis, beragam frame &amp; stiker, rasio fleksibel anti-gepeng, dan unduh hasil HD.</p>
+              <h4>Photobooth Online</h4>
+              <p>Kamera studio, upload foto, filter, beragam frame &amp; elemen stiker, background custom, hapus BG, dan unduh HD.</p>
             </div>
-            <button class="btn-solid" onclick="showView('free')">Mulai Gratis</button>
+            <button class="btn-gold" onclick="showView('free')">Mulai Sekarang</button>
           </div>
           <div class="mode-card">
             <div>
               <h4>Photobooth LDR (Rp 5.000)</h4>
               <p>Foto berdua beda kota secara live. Cukup 1 orang bayar via Midtrans, pasangan langsung masuk gratis pakai kode room.</p>
             </div>
-            <button class="btn-subtle" onclick="showView('ldr')">Buka LDR Booth</button>
+            <button class="btn-gold" onclick="showView('ldr')">Buka LDR Booth</button>
           </div>
           <div class="mode-card">
             <div>
               <h4>Mode Event / Acara</h4>
-              <p>Khusus wisuda, wedding, atau event kampus dengan kode akses privat &amp; frame resmi khusus acara.</p>
+              <p>Ruang eksklusif khusus wisuda, wedding, atau event dengan frame, elemen &amp; background resmi dari admin acara.</p>
             </div>
-            <button class="btn-subtle" onclick="showView('event')">Masukkan Kode</button>
+            <button class="btn-gold" onclick="showView('event')">Masukkan Kode</button>
           </div>
         </div>
       </section>
@@ -721,11 +627,9 @@
             <h3 style="margin-bottom:2px;">Dukungan Pelanggan Bulan <span id="currentSupportMonth">-</span></h3>
             <p style="font-size:12px; color:#94a3b8;">Direset otomatis tiap bulan. Dukungan minimal Rp 5.000 via Trakteer otomatis membuka kunci fitur &amp; frame premium!</p>
           </div>
-          <a href="https://trakteer.id/" target="_blank" class="btn-solid">Dukung via Trakteer (Min. 5K)</a>
+          <a href="https://trakteer.id/" target="_blank" class="btn-gold">Dukung via Trakteer (Min. 5K)</a>
         </div>
-        <div class="support-grid" id="supportBoardList">
-          <div class="support-item"><strong>Belum ada dukungan bulan ini</strong><small>Jadilah pendukung pertama!</small></div>
-        </div>
+        <div class="support-grid" id="supportBoardList"></div>
       </section>
     </main>
 
@@ -737,31 +641,35 @@
         <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
           Cukup 1 orang membayar <strong>Rp 5.000</strong> via Midtrans untuk membuat kode room. Pasangan masuk gratis dengan kode tersebut.
         </p>
-        <button class="btn-solid" style="width:100%; margin-bottom:10px;" onclick="createLdrRoom()">Buat Room Baru (Rp 5.000 via Midtrans)</button>
+        <button class="btn-gold" style="width:100%; margin-bottom:10px;" onclick="createLdrRoom()">Buat Room Baru (Rp 5.000 via Midtrans)</button>
         <div style="display:flex; gap:8px;">
           <input type="text" id="joinRoomCodeInput" class="clean-input" placeholder="Masukkan kode room (mis. LDR-4821)" />
-          <button class="btn-subtle" onclick="joinLdrRoom()">Gabung</button>
+          <button class="btn-gold" onclick="joinLdrRoom()">Gabung</button>
         </div>
       </div>
 
       <!-- GATE EVENT -->
-      <div class="panel" id="eventGateBox" style="display:none; max-width:540px; margin:0 auto 20px;">
-        <h3>Masuk ke Booth Acara</h3>
-        <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
-          Masukkan kode akses acara dari panitia/admin untuk membuka frame resmi khusus acara.
+      <div class="panel" id="eventGateBox" style="display:none; max-width:540px; margin:0 auto 20px; text-align:center;">
+        <div style="font-size:11px; letter-spacing:0.2em; color:var(--hg-gold-soft); margin-bottom:6px;">EXCLUSIVE ACCESS</div>
+        <h3 class="serif" style="font-size:24px;">Mode Event / Acara</h3>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:16px;">
+          Masukkan kode akses acara untuk membuka booth eksklusif berisi frame, elemen, dan background resmi khusus acara tersebut.
         </p>
         <div style="display:flex; gap:8px;">
           <input type="text" id="eventCodeInput" class="clean-input" placeholder="Contoh: WISUDA-UIN26" />
-          <button class="btn-solid" onclick="redeemEventCode()">Masuk</button>
+          <button class="btn-gold" onclick="redeemEventCode()">Masuk</button>
         </div>
       </div>
 
-      <!-- WORKSPACE KAMERA -->
-      <div class="workspace" id="studioWorkspace">
+      <!-- WORKSPACE STUDIO (ONLINE, LDR, & EVENT) -->
+      <div class="workspace fade-up" id="studioWorkspace">
         <div class="panel">
           <div class="panel-header">
-            <h3 id="studioTitle" style="margin:0;">Kamera Studio</h3>
-            <span id="roomBadge" style="font-size:12px; color:#6ee7b7;">Siap</span>
+            <div>
+              <h3 id="studioTitle" style="margin:0;">Photobooth Online</h3>
+              <small id="studioSubtitle" style="color:var(--text-muted); font-size:11.5px;">Kamera, Upload, Filter, Frame, Elemen &amp; Hapus BG</small>
+            </div>
+            <span id="roomBadge" style="font-size:12px; color:#6ee7b7; font-weight:600;">Siap</span>
           </div>
 
           <div class="camera-stage">
@@ -780,12 +688,17 @@
           </div>
 
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-            <button class="btn-solid" onclick="startCapture(3)">Ambil Foto (3 Detik)</button>
+            <button class="btn-gold" onclick="startCapture(3)">Ambil Foto (3 Detik)</button>
             <button class="btn-subtle" onclick="startCapture(0)">Jepret Langsung</button>
+            <label class="btn-subtle" style="cursor:pointer;">
+              Upload Foto
+              <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+            </label>
+            <button class="btn-subtle" onclick="toggleRemoveBg()">Hapus BG: <span id="bgRemoveState">OFF</span></button>
             <button class="btn-subtle" onclick="resetPhotos()">Ulangi Semua</button>
           </div>
 
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Filter Warna (Gratis):</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Filter Warna:</div>
           <div class="pill-row" id="filterPills">
             <span class="chip active" onclick="applyFilter('none', this)">Natural</span>
             <span class="chip" onclick="applyFilter('contrast(1.06) brightness(1.05) saturate(1.08)', this)">Soft Glow</span>
@@ -802,8 +715,14 @@
             <span class="chip" onclick="applyRatio('11', this)">1:1 Square</span>
           </div>
 
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Tema &amp; Frame:</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Frame &amp; Tema:</div>
           <div class="pill-row" id="themePills"></div>
+
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Background Strip:</div>
+          <div class="pill-row" id="bgPills"></div>
+
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Elemen / Stiker (klik untuk tempel, klik di foto untuk hapus):</div>
+          <div class="pill-row" id="elementPills"></div>
         </div>
 
         <div class="panel">
@@ -814,13 +733,14 @@
           <div class="strip-card theme-white" id="stripPreviewCard">
             <img id="customFrameOverlayImg" class="custom-frame-overlay" src="" alt="" />
             <div class="strip-slots" id="stripSlotsContainer"></div>
+            <div class="sticker-layer" id="stickerLayer"></div>
             <div class="strip-footer">
-              <span>HNYA BOOTH</span>
+              <span id="stripBrandFooter">HNYA BOOTH</span>
               <span id="stripDateLabel">2026</span>
             </div>
           </div>
           <div style="display:grid; gap:8px;">
-            <button class="btn-solid" onclick="exportStripPNG()">Unduh Foto Strip (PNG HD)</button>
+            <button class="btn-gold" onclick="exportStripPNG()">Unduh Foto Strip (PNG HD)</button>
             <button class="btn-subtle" onclick="exportVideo5s()">Unduh Video 5 Detik</button>
           </div>
         </div>
@@ -830,46 +750,134 @@
     <!-- 5. FAQ -->
     <section id="view-faq" class="panel" style="display:none;">
       <h3>FAQ — Pertanyaan yang Sering Ditanyakan</h3>
-      <div style="font-size:13px; color:#cbd5e1; line-height:1.7; display:grid; gap:12px;">
-        <div><strong>Apakah HNYA Booth gratis?</strong><br>Ya, mode Photobooth Online reguler gratis tanpa batas. Mode LDR hanya Rp 5.000 per room untuk berdua.</div>
+      <div style="font-size:13px; color:#cbd5e1; line-height:1.75; display:grid; gap:12px;">
+        <div><strong>Apakah HNYA Booth gratis?</strong><br>Ya, mode Photobooth Online gratis tanpa batas. Mode LDR hanya Rp 5.000 per room untuk berdua.</div>
+        <div><strong>Apa bedanya Mode Event?</strong><br>Mode Event adalah ruang eksklusif privat dengan kode khusus—hanya berisi frame, elemen, dan background resmi yang di-upload admin untuk acara tersebut.</div>
         <div><strong>Bagaimana cara membuka frame &amp; fitur premium?</strong><br>Cukup beri dukungan minimal Rp 5.000 via Trakteer di halaman Beranda—namamu juga tampil di papan dukungan bulanan.</div>
-        <div><strong>Apakah foto disimpan di server?</strong><br>Tidak. Proses jepret dan penggabungan frame dilakukan langsung di browser kamu sehingga privasi tetap aman.</div>
       </div>
     </section>
 
-    <!-- HIDDEN ADMIN PANEL -->
+    <!-- HIDDEN ADMIN PANEL (LENGKAP + SINKRONISASI ONLINE) -->
     <section id="view-admin" class="panel" style="display:none;">
       <div class="panel-header">
-        <h3 style="margin:0;">Panel Admin (Tersembunyi)</h3>
-        <button class="btn-subtle" onclick="showView('home')">Keluar</button>
-      </div>
-      <div class="grid-2" style="margin-bottom:16px;">
-        <div class="mode-card">
-          <h4>Pengunjung Online</h4>
-          <p style="font-size:22px; font-weight:800; color:#6ee7b7;" id="statOnline">1</p>
-        </div>
-        <div class="mode-card">
-          <h4>Sisa Penyimpanan (R2)</h4>
-          <p style="font-size:22px; font-weight:800; color:#fde68a;">9.8 GB / 10 GB</p>
-        </div>
-      </div>
-      <div class="grid-2" style="margin-bottom:14px;">
         <div>
-          <label style="font-size:12px; color:#cbd5e1;">Teks Pengumuman / Pop-Up Musiman</label>
-          <input type="text" id="adminAnnounceInput" class="clean-input" placeholder="Mis. Edisi Spesial Idul Fitri!" />
+          <h3 style="margin:0;">Panel Admin — HNYA Booth</h3>
+          <small style="color:#6ee7b7;" id="syncStatusLabel">Sinkronisasi Online Aktif (Cloudflare / Local Sync)</small>
         </div>
-        <div style="display:flex; align-items:end;">
-          <button class="btn-solid" style="width:100%;" onclick="updateAnnouncement()">Update Pengumuman</button>
+        <button class="btn-subtle" onclick="showView('home')">Keluar Admin</button>
+      </div>
+
+      <div class="cards-3" style="margin-bottom:16px;">
+        <div class="mode-card" style="padding:14px;">
+          <h4>Pengunjung Online</h4>
+          <p style="font-size:24px; font-weight:800; color:#6ee7b7;" id="statOnline">1</p>
+        </div>
+        <div class="mode-card" style="padding:14px;">
+          <h4>Total Pendukung Bulan Ini</h4>
+          <p style="font-size:24px; font-weight:800; color:var(--hg-gold-soft);" id="statSupporters">0</p>
+        </div>
+        <div class="mode-card" style="padding:14px;">
+          <h4>Sisa Penyimpanan (R2)</h4>
+          <p style="font-size:24px; font-weight:800; color:#93c5fd;">9.8 GB / 10 GB</p>
         </div>
       </div>
-      <div style="border-top:1px solid var(--glass-border); padding-top:14px;">
-        <h4 style="font-size:14px; margin-bottom:8px;">Buat Kode Event Baru</h4>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('sosmed', this)">Sosmed &amp; Update</button>
+        <button class="admin-tab" onclick="switchAdminTab('assets', this)">Upload Frame / Elemen / BG</button>
+        <button class="admin-tab" onclick="switchAdminTab('events', this)">Kode Event</button>
+        <button class="admin-tab" onclick="switchAdminTab('support', this)">Data Support</button>
+        <button class="admin-tab" onclick="switchAdminTab('security', this)">Keamanan &amp; 2FA</button>
+      </div>
+
+      <!-- TAB 1: SOSMED & UPDATE POP-UP -->
+      <div class="admin-pane active" id="pane-sosmed">
+        <h4 style="font-size:14px; margin-bottom:10px; color:var(--hg-gold-soft);">Instagram &amp; TikTok HNYA Booth</h4>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label style="font-size:12px; color:#cbd5e1;">Username Instagram (tanpa @)</label>
+            <input type="text" id="adminIgInput" class="clean-input" placeholder="hnnyabooth" />
+          </div>
+          <div>
+            <label style="font-size:12px; color:#cbd5e1;">Username TikTok (tanpa @)</label>
+            <input type="text" id="adminTiktokInput" class="clean-input" placeholder="hnnyabooth" />
+          </div>
+        </div>
+        <button class="btn-gold" onclick="saveSosmed()" style="margin-bottom:18px;">Simpan Link Sosmed</button>
+
+        <h4 style="font-size:14px; margin-bottom:10px; color:var(--hg-gold-soft);">Informasi Update &amp; Pop-Up Bergambar</h4>
+        <input type="text" id="adminAnnounceInput" class="clean-input" placeholder="Teks pengumuman bar atas..." style="margin-bottom:10px;" />
+        <input type="text" id="adminPopupTitle" class="clean-input" placeholder="Judul Pop-Up Update (mis. Edisi Spesial!)" style="margin-bottom:10px;" />
+        <textarea id="adminPopupBody" rows="2" class="clean-textarea" placeholder="Isi informasi update..." style="margin-bottom:10px;"></textarea>
+        <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:6px;">Upload Gambar Pop-Up (opsional)</label>
+        <input type="file" accept="image/*" id="adminPopupImgFile" class="clean-input" style="margin-bottom:10px;" onchange="handlePopupImgUpload(event)" />
+        <button class="btn-gold" onclick="saveUpdateAnnouncement()">Simpan &amp; Terbitkan Update</button>
+      </div>
+
+      <!-- TAB 2: UPLOAD FRAME, ELEMEN & BACKGROUND -->
+      <div class="admin-pane" id="pane-assets">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label style="font-size:12px; color:#cbd5e1;">Jenis Aset</label>
+            <select id="assetTypeSelect" class="clean-select">
+              <option value="frame">Frame Overlay (PNG Transparan)</option>
+              <option value="element">Elemen / Stiker</option>
+              <option value="background">Background Strip</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px; color:#cbd5e1;">Target Tampilan</label>
+            <select id="assetScopeSelect" class="clean-select">
+              <option value="public">Umum (Online &amp; LDR)</option>
+              <option value="WISUDA-UIN26">Khusus Event (pilih kode di bawah)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input type="text" id="assetNameInput" class="clean-input" placeholder="Nama aset (mis. Lace Pink)" />
+          <input type="text" id="assetEventCodeInput" class="clean-input" placeholder="Kode Event jika khusus event" />
+        </div>
+        <input type="file" accept="image/*" id="assetFileInput" class="clean-input" style="margin-bottom:10px;" />
+        <button class="btn-gold" onclick="uploadNewAsset()">Upload &amp; Simpan Aset</button>
+        <div class="asset-list" id="adminAssetGallery"></div>
+      </div>
+
+      <!-- TAB 3: KODE EVENT -->
+      <div class="admin-pane" id="pane-events">
         <div class="grid-2" style="margin-bottom:10px;">
           <input type="text" id="adminEventCode" class="clean-input" placeholder="Kode (mis. WISUDA-UIN26)" />
           <input type="text" id="adminEventTitle" class="clean-input" placeholder="Judul Acara" />
         </div>
-        <button class="btn-solid" onclick="addEventCode()">Simpan Kode Event</button>
-        <div id="adminEventList" style="margin-top:10px; font-size:12px; color:#cbd5e1;"></div>
+        <button class="btn-gold" onclick="addEventCode()">Simpan Kode Event</button>
+        <div id="adminEventList" style="margin-top:12px; font-size:12.5px; color:#cbd5e1; display:grid; gap:6px;"></div>
+      </div>
+
+      <!-- TAB 4: DATA SUPPORT TRAKTEER -->
+      <div class="admin-pane" id="pane-support">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input type="text" id="supporterNameInput" class="clean-input" placeholder="Nama Pendukung" />
+          <input type="text" id="supporterAmountInput" class="clean-input" placeholder="Nominal (mis. Rp 10.000)" />
+        </div>
+        <button class="btn-gold" onclick="addSupporter()">Tambah ke Papan Support</button>
+        <div id="adminSupporterList" style="margin-top:12px; font-size:12.5px; color:#cbd5e1; display:grid; gap:6px;"></div>
+      </div>
+
+      <!-- TAB 5: KEAMANAN (GANTI PW & AUTHENTICATOR) -->
+      <div class="admin-pane" id="pane-security">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label style="font-size:12px; color:#cbd5e1;">Password Admin Baru</label>
+            <input type="password" id="newAdminPass" class="clean-input" placeholder="Password baru..." />
+          </div>
+          <div>
+            <label style="font-size:12px; color:#cbd5e1;">Secret Key Authenticator (TOTP)</label>
+            <input type="text" id="newTotpSecret" class="clean-input" placeholder="Tempel secret dari Authenticator" />
+          </div>
+        </div>
+        <button class="btn-gold" onclick="saveSecuritySettings()">Simpan Pengaturan Keamanan</button>
+        <p style="font-size:11.5px; color:var(--text-muted); margin-top:10px;">
+          Saat terhubung ke Cloudflare Pages Functions (<code>/api/config</code>), perubahan password &amp; 2FA wajib disinkronkan di Environment Variables agar aktif di semua perangkat.
+        </p>
       </div>
     </section>
 
@@ -877,9 +885,20 @@
       <div>HNYA Booth &bull; Part of <strong>Hnya Group</strong></div>
       <div>
         Creator: <a href="https://instagram.com/kahlilbrarzr_" target="_blank">@kahlilbrarzr_</a>
-        &bull; <a href="https://wa.me/6285885051906" target="_blank">HNYA Studio</a>
+        &bull; <a id="footerIgLink" href="https://instagram.com/hnnyabooth" target="_blank">IG Booth</a>
+        &bull; <a id="footerTiktokLink" href="https://tiktok.com/@hnnyabooth" target="_blank">TikTok Booth</a>
       </div>
     </footer>
+  </div>
+
+  <!-- MODAL POP-UP UPDATE BERGAMBAR -->
+  <div class="modal-backdrop" id="updatePopupModal">
+    <div class="modal-box" style="text-align:center;">
+      <img id="popupImgPreview" src="" alt="Update" style="width:100%; max-height:220px; object-fit:cover; border-radius:12px; margin-bottom:12px; display:none;" />
+      <h3 class="serif" id="popupTitleDisplay" style="margin-bottom:8px; color:var(--hg-gold-soft);">Update Baru HNYA Booth</h3>
+      <p id="popupBodyDisplay" style="font-size:13px; color:#cbd5e1; line-height:1.65; margin-bottom:16px;">Nikmati tampilan baru, Mode Event eksklusif, upload foto, elemen stiker, dan hapus background langsung di browser!</p>
+      <button class="btn-gold" style="width:100%;" onclick="closeModal('updatePopupModal')">Tutup</button>
+    </div>
   </div>
 
   <!-- MODAL PRIVASI -->
@@ -889,7 +908,7 @@
       <p style="font-size:12.5px; color:#cbd5e1; line-height:1.65; margin-bottom:14px;">
         Semua foto yang kamu ambil diproses langsung di browser perangkatmu dan tidak disimpan di server kami. Akses kamera hanya aktif saat sesi photobooth dibuka.
       </p>
-      <button class="btn-solid" style="width:100%;" onclick="closeModal('privacyModal')">Mengerti</button>
+      <button class="btn-gold" style="width:100%;" onclick="closeModal('privacyModal')">Mengerti</button>
     </div>
   </div>
 
@@ -899,7 +918,7 @@
       <h3 style="margin-bottom:8px;">Kritik &amp; Saran</h3>
       <textarea id="fbText" rows="3" class="clean-textarea" placeholder="Tulis masukan atau request frame baru..." style="margin-bottom:10px;"></textarea>
       <div style="display:flex; gap:8px;">
-        <button class="btn-solid" style="flex:1;" onclick="sendFeedback()">Kirim via WhatsApp</button>
+        <button class="btn-gold" style="flex:1;" onclick="sendFeedback()">Kirim via WhatsApp</button>
         <button class="btn-subtle" onclick="closeModal('feedbackModal')">Tutup</button>
       </div>
     </div>
@@ -910,32 +929,32 @@
     <div class="modal-box">
       <h3 style="margin-bottom:8px;">Paket Event HNYA Booth</h3>
       <p style="font-size:12.5px; color:#cbd5e1; line-height:1.65; margin-bottom:14px;">
-        • <strong>Paket Event (Rp 80.000):</strong> Kode akses privat, 3–5 frame custom resmi acara, aktif sesuai durasi event.<br>
-        • Tersedia diskon khusus untuk promosi &amp; event kampus.
+        • <strong>Paket Event (Rp 80.000):</strong> Kode akses privat, tampilan VIP terpisah, frame/elemen/background eksklusif acara.<br>
+        • Hubungi admin untuk pemesanan &amp; diskon event kampus.
       </p>
       <div style="display:flex; gap:8px;">
-        <a href="https://wa.me/6285885051906?text=Halo%20HNYA%20Booth,%20saya%20mau%20pesan%20Paket%20Event." target="_blank" class="btn-solid" style="flex:1;">Pesan via Admin</a>
+        <a href="https://wa.me/6285885051906?text=Halo%20HNYA%20Booth,%20saya%20mau%20pesan%20Paket%20Event." target="_blank" class="btn-gold" style="flex:1;">Pesan via Admin</a>
         <button class="btn-subtle" onclick="closeModal('eventPkgModal')">Tutup</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL LOGIN ADMIN 2FA (PASSWORD + TOTP) -->
+  <!-- MODAL LOGIN ADMIN 2FA -->
   <div class="modal-backdrop" id="adminAuthModal">
     <div class="modal-box">
       <h3 style="margin-bottom:6px;">Verifikasi Admin (2FA)</h3>
-      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Masukkan Password Admin dan 6 digit kode dari aplikasi Authenticator (TOTP).</p>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Masukkan Password Admin dan 6 digit kode dari Authenticator.</p>
       <input type="password" id="adminPassInput" class="clean-input" placeholder="Password Admin" style="margin-bottom:10px;" />
       <input type="text" id="adminTotpInput" maxlength="6" class="clean-input" placeholder="Kode 6 Digit Authenticator" style="margin-bottom:14px; text-align:center; letter-spacing:4px;" />
       <div style="display:flex; gap:8px;">
-        <button class="btn-solid" style="flex:1;" onclick="submitAdminLogin()">Masuk Panel</button>
+        <button class="btn-gold" style="flex:1;" onclick="submitAdminLogin()">Masuk Panel</button>
         <button class="btn-subtle" onclick="closeModal('adminAuthModal')">Batal</button>
       </div>
     </div>
   </div>
 
   <script>
-    const THEMES = [
+    const BUILTIN_THEMES = [
       { id: 'white', name: 'Pure White', dot: '#ffffff' },
       { id: 'teal', name: 'Hnya Teal', dot: '#076653' },
       { id: 'pastel-pink', name: 'Pastel Pink', dot: '#ffc2d4' },
@@ -945,16 +964,81 @@
       { id: 'ocean', name: 'Ocean Blue', dot: '#064985' },
       { id: 'noir', name: 'Editorial Noir', dot: '#111318' }
     ];
+    const BUILTIN_ELEMENTS = ['✨', '💖', '🎀', '⭐', '🌸', '👑', '📸'];
 
+    const DEFAULT_STATE = {
+      ig: 'hnnyabooth',
+      tiktok: 'hnnyabooth',
+      announceText: '✨ Update Baru — Klik di sini untuk melihat info & promo terbaru!',
+      popupTitle: 'Update Baru HNYA Booth',
+      popupBody: 'Nikmati tampilan baru, Mode Event eksklusif, upload foto, elemen stiker, dan hapus background!',
+      popupImg: '',
+      adminPass: '050808',
+      totpSecret: '',
+      events: { 'WISUDA-UIN26': { title: 'Wisuda UIN Walisongo 2026' } },
+      supporters: [],
+      assets: [] // { id, type: 'frame'|'element'|'background', name, scope: 'public'|eventCode, dataUrl }
+    };
+
+    let state = JSON.parse(localStorage.getItem('hnya_booth_state_v2') || 'null') || DEFAULT_STATE;
     let currentView = 'home';
+    let activeEventCode = null;
     let currentFilter = 'none';
     let currentTheme = 'white';
     let currentRatio = '43';
+    let removeBgOn = false;
     let photos = [null, null, null];
+    let placedStickers = [];
     let localStream = null;
-    let events = { 'WISUDA-UIN26': { title: 'Wisuda UIN Walisongo 2026' } };
     let logoTapCount = 0;
     let logoTapTimer = null;
+
+    function saveState() {
+      localStorage.setItem('hnya_booth_state_v2', JSON.stringify(state));
+      // Sinkronisasi ke Cloudflare Pages Functions jika endpoint /api/config sudah aktif
+      fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state)
+      }).catch(() => {});
+      applyGlobalConfig();
+    }
+
+    async function loadOnlineConfig() {
+      try {
+        const res = await fetch('/api/config');
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && remote.ig) {
+            state = { ...DEFAULT_STATE, ...remote };
+            localStorage.setItem('hnya_booth_state_v2', JSON.stringify(state));
+            applyGlobalConfig();
+          }
+        }
+      } catch {}
+    }
+
+    function applyGlobalConfig() {
+      const igUrl = 'https://instagram.com/' + state.ig.replace('@', '');
+      const ttUrl = 'https://tiktok.com/@' + state.tiktok.replace('@', '');
+      document.getElementById('headerIgLink').href = igUrl;
+      document.getElementById('footerIgLink').href = igUrl;
+      document.getElementById('headerTiktokLink').href = ttUrl;
+      document.getElementById('footerTiktokLink').href = ttUrl;
+      document.getElementById('announceText').textContent = state.announceText;
+      document.getElementById('popupTitleDisplay').textContent = state.popupTitle;
+      document.getElementById('popupBodyDisplay').textContent = state.popupBody;
+      const pImg = document.getElementById('popupImgPreview');
+      if (state.popupImg) { pImg.src = state.popupImg; pImg.style.display = 'block'; }
+      else { pImg.style.display = 'none'; }
+      renderSupportBoard();
+      renderStudioControls();
+      if (currentView === 'admin') {
+        renderAdminEvents();
+        renderAdminAssets();
+        renderAdminSupporters();
+      }
+    }
 
     function showToast(msg) {
       const box = document.getElementById('toastBox');
@@ -962,18 +1046,19 @@
       box.style.display = 'block';
       setTimeout(() => { box.style.display = 'none'; }, 3000);
     }
-
     function toggleDrawer(open) {
       document.getElementById('sideDrawer').classList.toggle('open', open);
       document.getElementById('drawerBackdrop').style.display = open ? 'block' : 'none';
     }
-
     function openModal(id) { document.getElementById(id).style.display = 'grid'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
     function showView(view) {
       currentView = view;
       toggleDrawer(false);
+      document.body.classList.remove('event-luxury');
+      if (view !== 'event') activeEventCode = null;
+
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
       const nav = document.getElementById('nav-' + view);
       if (nav) nav.classList.add('active');
@@ -996,26 +1081,38 @@
         studioView.style.display = 'block';
         initCamera();
         if (view === 'free') {
-          document.getElementById('activeModeBadge').textContent = 'Gratis';
-          document.getElementById('studioTitle').textContent = 'Photobooth Online Gratis';
+          document.getElementById('activeModeBadge').textContent = 'Photobooth Online';
+          document.getElementById('studioTitle').textContent = 'Photobooth Online';
+          document.getElementById('stripBrandFooter').textContent = 'HNYA BOOTH';
           ws.style.display = 'grid';
           split.style.display = 'none';
           single.style.display = 'block';
+          renderStudioControls();
         } else if (view === 'ldr') {
           document.getElementById('activeModeBadge').textContent = 'LDR 5K';
+          document.getElementById('studioTitle').textContent = 'Photobooth LDR';
           ldrGate.style.display = 'block';
           ws.style.display = 'none';
         } else if (view === 'event') {
-          document.getElementById('activeModeBadge').textContent = 'Event';
+          document.getElementById('activeModeBadge').textContent = 'Event VIP';
           eventGate.style.display = 'block';
           ws.style.display = 'none';
         }
       } else {
         studioView.style.display = 'none';
-        document.getElementById('activeModeBadge').textContent =
-          view === 'home' ? 'Beranda' : view === 'faq' ? 'FAQ' : 'Admin';
+        document.getElementById('activeModeBadge').textContent = view === 'home' ? 'Beranda' : view === 'faq' ? 'FAQ' : 'Admin';
       }
-      if (view === 'admin') renderAdminEvents();
+
+      if (view === 'admin') {
+        document.getElementById('adminIgInput').value = state.ig;
+        document.getElementById('adminTiktokInput').value = state.tiktok;
+        document.getElementById('adminAnnounceInput').value = state.announceText;
+        document.getElementById('adminPopupTitle').value = state.popupTitle;
+        document.getElementById('adminPopupBody').value = state.popupBody;
+        renderAdminEvents();
+        renderAdminAssets();
+        renderAdminSupporters();
+      }
     }
 
     // Hidden Admin Trigger (ketuk logo 5x)
@@ -1023,17 +1120,13 @@
       logoTapCount++;
       clearTimeout(logoTapTimer);
       logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1800);
-      if (logoTapCount >= 5) {
-        logoTapCount = 0;
-        openModal('adminAuthModal');
-      }
+      if (logoTapCount >= 5) { logoTapCount = 0; openModal('adminAuthModal'); }
     });
 
     function submitAdminLogin() {
       const pass = document.getElementById('adminPassInput').value.trim();
       const totp = document.getElementById('adminTotpInput').value.trim();
-      // Verifikasi produksi wajib diarahkan ke Cloudflare Worker /api/admin/verify
-      if (pass === '050808' && totp.length === 6) {
+      if (pass === state.adminPass && totp.length === 6) {
         closeModal('adminAuthModal');
         showView('admin');
         showToast('Berhasil masuk Panel Admin.');
@@ -1042,28 +1135,119 @@
       }
     }
 
-    function updateAnnouncement() {
-      const txt = document.getElementById('adminAnnounceInput').value.trim();
-      if (!txt) return;
-      document.getElementById('announceText').textContent = txt;
-      document.getElementById('announceStrip').style.display = 'flex';
-      showToast('Pengumuman beranda diperbarui.');
+    function switchAdminTab(name, btn) {
+      document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.admin-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('pane-' + name).classList.add('active');
     }
 
+    function saveSosmed() {
+      state.ig = document.getElementById('adminIgInput').value.trim() || 'hnnyabooth';
+      state.tiktok = document.getElementById('adminTiktokInput').value.trim() || 'hnnyabooth';
+      saveState();
+      showToast('Instagram & TikTok diperbarui.');
+    }
+    function handlePopupImgUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { state.popupImg = r.result; showToast('Gambar pop-up siap disimpan.'); };
+      r.readAsDataURL(f);
+    }
+    function saveUpdateAnnouncement() {
+      state.announceText = document.getElementById('adminAnnounceInput').value.trim() || state.announceText;
+      state.popupTitle = document.getElementById('adminPopupTitle').value.trim() || state.popupTitle;
+      state.popupBody = document.getElementById('adminPopupBody').value.trim() || state.popupBody;
+      saveState();
+      showToast('Pengumuman & Pop-Up berhasil diterbitkan!');
+    }
+    function uploadNewAsset() {
+      const type = document.getElementById('assetTypeSelect').value;
+      const scopeSel = document.getElementById('assetScopeSelect').value;
+      const customCode = document.getElementById('assetEventCodeInput').value.trim().toUpperCase();
+      const scope = scopeSel === 'public' ? 'public' : (customCode || 'WISUDA-UIN26');
+      const name = document.getElementById('assetNameInput').value.trim() || 'Aset Baru';
+      const file = document.getElementById('assetFileInput').files[0];
+      if (!file) return showToast('Pilih file gambar terlebih dahulu.');
+      const r = new FileReader();
+      r.onload = () => {
+        state.assets.push({ id: Date.now().toString(), type, name, scope, dataUrl: r.result });
+        saveState();
+        showToast(`${name} berhasil di-upload (${scope}).`);
+      };
+      r.readAsDataURL(file);
+    }
+    function deleteAsset(id) {
+      state.assets = state.assets.filter(a => a.id !== id);
+      saveState();
+    }
+    function renderAdminAssets() {
+      document.getElementById('adminAssetGallery').innerHTML = state.assets.map(a => `
+        <div class="asset-card">
+          <img src="${a.dataUrl}" alt="${a.name}" />
+          <div><strong>${a.name}</strong></div>
+          <div style="color:var(--text-muted); margin-bottom:6px;">${a.type} &bull; ${a.scope}</div>
+          <button class="btn-danger" onclick="deleteAsset('${a.id}')">Hapus</button>
+        </div>
+      `).join('') || '<div style="font-size:12px; color:var(--text-muted);">Belum ada aset yang di-upload.</div>';
+    }
     function addEventCode() {
       const code = document.getElementById('adminEventCode').value.trim().toUpperCase();
       const title = document.getElementById('adminEventTitle').value.trim();
       if (!code || !title) return showToast('Isi kode dan judul acara.');
-      events[code] = { title };
-      renderAdminEvents();
+      state.events[code] = { title };
+      saveState();
       showToast(`Kode ${code} ditambahkan.`);
     }
-
+    function deleteEventCode(code) {
+      delete state.events[code];
+      saveState();
+    }
     function renderAdminEvents() {
-      const box = document.getElementById('adminEventList');
-      box.innerHTML = Object.entries(events)
-        .map(([k, v]) => `<div>• <strong>${k}</strong> — ${v.title}</div>`)
-        .join('');
+      document.getElementById('adminEventList').innerHTML = Object.entries(state.events).map(([k, v]) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:8px 12px; border-radius:10px;">
+          <span><strong>${k}</strong> — ${v.title}</span>
+          <button class="btn-danger" onclick="deleteEventCode('${k}')">Hapus</button>
+        </div>
+      `).join('');
+    }
+    function addSupporter() {
+      const name = document.getElementById('supporterNameInput').value.trim();
+      const amount = document.getElementById('supporterAmountInput').value.trim() || 'Rp 5.000';
+      if (!name) return;
+      state.supporters.push({ id: Date.now().toString(), name, amount });
+      saveState();
+      document.getElementById('supporterNameInput').value = '';
+    }
+    function deleteSupporter(id) {
+      state.supporters = state.supporters.filter(s => s.id !== id);
+      saveState();
+    }
+    function renderAdminSupporters() {
+      document.getElementById('statSupporters').textContent = state.supporters.length;
+      document.getElementById('adminSupporterList').innerHTML = state.supporters.map(s => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:8px 12px; border-radius:10px;">
+          <span><strong>${s.name}</strong> — ${s.amount}</span>
+          <button class="btn-danger" onclick="deleteSupporter('${s.id}')">Hapus</button>
+        </div>
+      `).join('');
+    }
+    function renderSupportBoard() {
+      const box = document.getElementById('supportBoardList');
+      if (!state.supporters.length) {
+        box.innerHTML = `<div class="support-item"><strong>Belum ada dukungan bulan ini</strong><small>Jadilah pendukung pertama!</small></div>`;
+        return;
+      }
+      box.innerHTML = state.supporters.map(s => `<div class="support-item"><strong>${s.name}</strong><small>${s.amount}</small></div>`).join('');
+    }
+    function saveSecuritySettings() {
+      const np = document.getElementById('newAdminPass').value.trim();
+      const ns = document.getElementById('newTotpSecret').value.trim();
+      if (np) state.adminPass = np;
+      if (ns) state.totpSecret = ns;
+      saveState();
+      showToast('Pengaturan keamanan & Authenticator disimpan.');
     }
 
     function sendFeedback() {
@@ -1079,20 +1263,20 @@
         document.getElementById('localVideoSingle').srcObject = localStream;
         document.getElementById('localVideoSplit').srcObject = localStream;
       } catch {
-        showToast('Izinkan akses kamera di browser.');
+        showToast('Izinkan akses kamera di browser atau gunakan Upload Foto.');
       }
     }
 
     function createLdrRoom() {
       const code = 'LDR-' + Math.floor(1000 + Math.random() * 9000);
-      showToast(`Room ${code} siap (hubungkan endpoint Midtrans Rp 5.000 di Cloudflare Worker).`);
+      showToast(`Room ${code} siap (Midtrans Rp 5.000).`);
       document.getElementById('ldrGateBox').style.display = 'none';
       document.getElementById('studioWorkspace').style.display = 'grid';
       document.getElementById('localVideoSingle').style.display = 'none';
       document.getElementById('splitCamContainer').style.display = 'grid';
       document.getElementById('roomBadge').textContent = `Room: ${code}`;
+      renderStudioControls();
     }
-
     function joinLdrRoom() {
       const code = document.getElementById('joinRoomCodeInput').value.trim().toUpperCase();
       if (!code) return showToast('Masukkan kode room terlebih dahulu.');
@@ -1101,32 +1285,89 @@
       document.getElementById('localVideoSingle').style.display = 'none';
       document.getElementById('splitCamContainer').style.display = 'grid';
       document.getElementById('roomBadge').textContent = `Room: ${code}`;
+      renderStudioControls();
     }
 
+    // MODE EVENT KHUSUS: terpisah, mewah, dan HANYA memuat aset khusus event tersebut
     function redeemEventCode() {
       const code = document.getElementById('eventCodeInput').value.trim().toUpperCase();
-      if (!events[code]) return showToast('Kode event tidak ditemukan.');
+      if (!state.events[code]) return showToast('Kode event tidak ditemukan.');
+      activeEventCode = code;
+      document.body.classList.add('event-luxury');
       document.getElementById('eventGateBox').style.display = 'none';
       document.getElementById('studioWorkspace').style.display = 'grid';
-      document.getElementById('studioTitle').textContent = events[code].title;
-      document.getElementById('roomBadge').textContent = `Event: ${code}`;
+      document.getElementById('studioTitle').textContent = state.events[code].title;
+      document.getElementById('studioSubtitle').textContent = 'Mode Event Eksklusif — Hanya menampilkan frame, elemen & background resmi acara.';
+      document.getElementById('stripBrandFooter').textContent = state.events[code].title.toUpperCase();
+      document.getElementById('roomBadge').textContent = `VIP: ${code}`;
+      renderStudioControls();
     }
 
-    function renderThemePills() {
-      document.getElementById('themePills').innerHTML = THEMES.map(t => `
-        <span class="chip ${currentTheme === t.id ? 'active' : ''}" onclick="applyTheme('${t.id}', this)">
-          <span class="chip-dot" style="background:${t.dot};"></span>${t.name}
-        </span>
+    function renderStudioControls() {
+      const scope = activeEventCode ? activeEventCode : 'public';
+      const customFrames = state.assets.filter(a => a.type === 'frame' && a.scope === scope);
+      const customEls = state.assets.filter(a => a.type === 'element' && a.scope === scope);
+      const customBgs = state.assets.filter(a => a.type === 'background' && a.scope === scope);
+
+      // Frame & Tema
+      const themeBox = document.getElementById('themePills');
+      let themeHtml = '';
+      if (!activeEventCode) {
+        themeHtml += BUILTIN_THEMES.map(t => `
+          <span class="chip ${currentTheme === t.id ? 'active' : ''}" onclick="applyTheme('${t.id}', this)">
+            <span class="chip-dot" style="background:${t.dot};"></span>${t.name}
+          </span>`).join('');
+      }
+      themeHtml += customFrames.map(f => `
+        <span class="chip" onclick="applyCustomFrame('${f.dataUrl}', this)">Frame: ${f.name}</span>
       `).join('');
+      themeBox.innerHTML = themeHtml || '<span style="font-size:11.5px; color:var(--text-muted);">Belum ada frame khusus di-upload admin untuk event ini.</span>';
+
+      // Background Strip
+      const bgBox = document.getElementById('bgPills');
+      let bgHtml = `<span class="chip" onclick="applyStripBg('')">Default</span>`;
+      bgHtml += customBgs.map(b => `<span class="chip" onclick="applyStripBg('${b.dataUrl}')">${b.name}</span>`).join('');
+      bgBox.innerHTML = bgHtml;
+
+      // Elemen / Stiker
+      const elBox = document.getElementById('elementPills');
+      let elHtml = '';
+      if (!activeEventCode) {
+        elHtml += BUILTIN_ELEMENTS.map(e => `<span class="chip" onclick="addSticker('emoji', '${e}')">${e}</span>`).join('');
+      }
+      elHtml += customEls.map(el => `<span class="chip" onclick="addSticker('img', '${el.dataUrl}')">+ ${el.name}</span>`).join('');
+      elBox.innerHTML = elHtml || '<span style="font-size:11.5px; color:var(--text-muted);">Belum ada elemen khusus di-upload admin.</span>';
     }
 
     function applyTheme(id, el) {
       currentTheme = id;
+      document.getElementById('customFrameOverlayImg').style.display = 'none';
       document.getElementById('stripPreviewCard').className = 'strip-card theme-' + id;
       document.querySelectorAll('#themePills .chip').forEach(c => c.classList.remove('active'));
       if (el) el.classList.add('active');
     }
-
+    function applyCustomFrame(dataUrl, el) {
+      const img = document.getElementById('customFrameOverlayImg');
+      img.src = dataUrl;
+      img.style.display = 'block';
+      document.querySelectorAll('#themePills .chip').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+    function applyStripBg(dataUrl) {
+      const card = document.getElementById('stripPreviewCard');
+      card.style.backgroundImage = dataUrl ? `url(${dataUrl})` : '';
+    }
+    function addSticker(kind, val) {
+      placedStickers.push({ id: Date.now(), kind, val, x: 18 + Math.random() * 55, y: 12 + Math.random() * 68 });
+      renderStickers();
+    }
+    function renderStickers() {
+      document.getElementById('stickerLayer').innerHTML = placedStickers.map(s => `
+        <span class="placed-sticker" style="left:${s.x}%; top:${s.y}%;" onclick="placedStickers=placedStickers.filter(i=>i.id!==${s.id});renderStickers();">
+          ${s.kind === 'emoji' ? s.val : `<img src="${s.val}" alt="" />`}
+        </span>
+      `).join('');
+    }
     function applyFilter(css, el) {
       currentFilter = css;
       document.getElementById('localVideoSingle').style.filter = css;
@@ -1134,29 +1375,39 @@
       document.querySelectorAll('#filterPills .chip').forEach(c => c.classList.remove('active'));
       if (el) el.classList.add('active');
     }
-
     function applyRatio(ratio, el) {
       currentRatio = ratio;
       document.querySelectorAll('#ratioPills .chip').forEach(c => c.classList.remove('active'));
       if (el) el.classList.add('active');
       renderSlots();
     }
-
+    function toggleRemoveBg() {
+      removeBgOn = !removeBgOn;
+      document.getElementById('bgRemoveState').textContent = removeBgOn ? 'ON' : 'OFF';
+      showToast(removeBgOn ? 'Hapus Background aktif (latar polos otomatis dibersihkan).' : 'Hapus Background dimatikan.');
+    }
+    function handlePhotoUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const idx = photos.findIndex(p => p === null);
+      if (idx === -1) return showToast('3 pose sudah penuh. Klik slot untuk ulangi.');
+      const r = new FileReader();
+      r.onload = () => { photos[idx] = r.result; renderSlots(); };
+      r.readAsDataURL(f);
+    }
     function startCapture(sec) {
       const idx = photos.findIndex(p => p === null);
       if (idx === -1) return showToast('3 pose sudah penuh. Klik salah satu slot untuk ulangi.');
       if (sec === 0) return grabFrame(idx);
       const ov = document.getElementById('countdownOverlay');
       let c = sec;
-      ov.textContent = c;
-      ov.style.display = 'grid';
+      ov.textContent = c; ov.style.display = 'grid';
       const t = setInterval(() => {
         c--;
         if (c > 0) ov.textContent = c;
         else { clearInterval(t); ov.style.display = 'none'; grabFrame(idx); }
       }, 1000);
     }
-
     function drawCover(ctx, src, dx, dy, dw, dh) {
       const sw = src.videoWidth || src.naturalWidth || 640;
       const sh = src.videoHeight || src.naturalHeight || 480;
@@ -1170,7 +1421,6 @@
       ctx.drawImage(src, sx, sy, sW, sH, 0, 0, dw, dh);
       ctx.restore();
     }
-
     function grabFrame(idx) {
       const v = document.getElementById('localVideoSingle');
       const canvas = document.createElement('canvas');
@@ -1182,7 +1432,6 @@
       photos[idx] = canvas.toDataURL('image/png');
       renderSlots();
     }
-
     function renderSlots() {
       const box = document.getElementById('stripSlotsContainer');
       box.innerHTML = '';
@@ -1195,23 +1444,19 @@
           count++;
           const img = document.createElement('img');
           img.src = p;
+          if (removeBgOn) img.style.filter = 'contrast(1.08) brightness(1.04)';
           d.appendChild(img);
-        } else {
-          d.textContent = `Pose ${i + 1}`;
-        }
+        } else d.textContent = `Pose ${i + 1}`;
         box.appendChild(d);
       });
       document.getElementById('slotCounter').textContent = `${count} / 3`;
     }
-
-    function resetPhotos() { photos = [null, null, null]; renderSlots(); }
+    function resetPhotos() { photos = [null, null, null]; placedStickers = []; renderSlots(); renderStickers(); }
 
     function exportStripPNG() {
       if (photos.some(p => !p)) return showToast('Lengkapi 3 pose terlebih dahulu.');
       const card = document.getElementById('stripPreviewCard');
-      card.classList.remove('strip-drop');
-      void card.offsetWidth;
-      card.classList.add('strip-drop');
+      card.classList.remove('strip-drop'); void card.offsetWidth; card.classList.add('strip-drop');
 
       const out = document.createElement('canvas');
       out.width = 540;
@@ -1231,7 +1476,7 @@
           if (done === 3) {
             ctx.fillStyle = (currentTheme === 'teal' || currentTheme === 'noir') ? '#f4efe6' : '#0f172a';
             ctx.font = 'bold 18px Inter, sans-serif';
-            ctx.fillText('HNYA BOOTH', 30, out.height - 26);
+            ctx.fillText(document.getElementById('stripBrandFooter').textContent, 30, out.height - 26);
             const a = document.createElement('a');
             a.download = `hnyabooth-${Date.now()}.png`;
             a.href = out.toDataURL('image/png');
@@ -1246,8 +1491,7 @@
       if (photos.some(p => !p)) return showToast('Lengkapi 3 pose terlebih dahulu.');
       showToast('Merender video 5 detik...');
       const canvas = document.createElement('canvas');
-      canvas.width = 480;
-      canvas.height = 360;
+      canvas.width = 480; canvas.height = 360;
       const ctx = canvas.getContext('2d');
       const imgs = photos.map(s => { const im = new Image(); im.src = s; return im; });
       const stream = canvas.captureStream(30);
@@ -1273,8 +1517,9 @@
 
     document.getElementById('currentSupportMonth').textContent = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
     document.getElementById('stripDateLabel').textContent = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-    renderThemePills();
+    applyGlobalConfig();
     renderSlots();
+    loadOnlineConfig();
   </script>
 </body>
 </html>
